@@ -1,0 +1,1255 @@
+{
+  "source": "IOM - Best Floor To Farm V3.4.6",
+  "sheet_version": "3.4.6",
+  "game_version": "v2.2.64",
+  "max_floor": 132,
+  "world_floor_caps": {
+    "1": 42,
+    "2": 72,
+    "3": 102,
+    "4": 132
+  },
+  "ores": [
+    {
+      "index": 1,
+      "world": 1,
+      "name": "Tin",
+      "base_cost": 5.0,
+      "health": 10.0,
+      "damage_reduction": 0.0,
+      "crit_tier_needed": ""
+    },
+    {
+      "index": 2,
+      "world": 1,
+      "name": "Copper",
+      "base_cost": 6.0,
+      "health": 25.0,
+      "damage_reduction": 0.0,
+      "crit_tier_needed": ""
+    },
+    {
+      "index": 3,
+      "world": 1,
+      "name": "Mithril",
+      "base_cost": 7.0,
+      "health": 60.0,
+      "damage_reduction": 0.0,
+      "crit_tier_needed": ""
+    },
+    {
+      "index": 4,
+      "world": 1,
+      "name": "Adamant",
+      "base_cost": 8.0,
+      "health": 150.0,
+      "damage_reduction": 0.0,
+      "crit_tier_needed": ""
+    },
+    {
+      "index": 5,
+      "world": 1,
+      "name": "Runite",
+      "base_cost": 9.0,
+      "health": 375.0,
+      "damage_reduction": 0.0,
+      "crit_tier_needed": ""
+    },
+    {
+      "index": 6,
+      "world": 1,
+      "name": "Citrine",
+      "base_cost": 10.0,
+      "health": 935.0,
+      "damage_reduction": 0.0,
+      "crit_tier_needed": ""
+    },
+    {
+      "index": 7,
+      "world": 1,
+      "name": "Amethyst",
+      "base_cost": 11.0,
+      "health": 2335.0,
+      "damage_reduction": 0.0,
+      "crit_tier_needed": ""
+    },
+    {
+      "index": 8,
+      "world": 1,
+      "name": "Topaz",
+      "base_cost": 12.0,
+      "health": 5835.0,
+      "damage_reduction": 0.0,
+      "crit_tier_needed": ""
+    },
+    {
+      "index": 9,
+      "world": 1,
+      "name": "Obsidian",
+      "base_cost": 13.0,
+      "health": 14590.0,
+      "damage_reduction": 0.0,
+      "crit_tier_needed": ""
+    },
+    {
+      "index": 10,
+      "world": 1,
+      "name": "Demonite",
+      "base_cost": 14.0,
+      "health": 36600.0,
+      "damage_reduction": 0.0,
+      "crit_tier_needed": ""
+    },
+    {
+      "index": 11,
+      "world": 1,
+      "name": "VR-Tin",
+      "base_cost": 16.0,
+      "health": 91150.0,
+      "damage_reduction": 0.0,
+      "crit_tier_needed": ""
+    },
+    {
+      "index": 12,
+      "world": 1,
+      "name": "VR-Amethyst",
+      "base_cost": 18.0,
+      "health": 227880.0,
+      "damage_reduction": 0.0,
+      "crit_tier_needed": ""
+    },
+    {
+      "index": 13,
+      "world": 1,
+      "name": "VR-Demonite",
+      "base_cost": 20.0,
+      "health": 569680.0,
+      "damage_reduction": 0.0,
+      "crit_tier_needed": ""
+    },
+    {
+      "index": 14,
+      "world": 1,
+      "name": "VR-ERROR",
+      "base_cost": 22.0,
+      "health": 1420000.0,
+      "damage_reduction": 0.0,
+      "crit_tier_needed": ""
+    },
+    {
+      "index": 15,
+      "world": 1,
+      "name": "Lunarium",
+      "base_cost": 25.0,
+      "health": 3560000.0,
+      "damage_reduction": 0.0,
+      "crit_tier_needed": ""
+    },
+    {
+      "index": 16,
+      "world": 1,
+      "name": "Earth-C-137",
+      "base_cost": 28.0,
+      "health": 8900000.0,
+      "damage_reduction": 0.0,
+      "crit_tier_needed": ""
+    },
+    {
+      "index": 17,
+      "world": 1,
+      "name": "Meteorite",
+      "base_cost": 31.0,
+      "health": 22300000.0,
+      "damage_reduction": 0.0,
+      "crit_tier_needed": ""
+    },
+    {
+      "index": 18,
+      "world": 1,
+      "name": "Singularity",
+      "base_cost": 34.0,
+      "health": 55630000.0,
+      "damage_reduction": 0.0,
+      "crit_tier_needed": ""
+    },
+    {
+      "index": 19,
+      "world": 1,
+      "name": "Halium",
+      "base_cost": 38.0,
+      "health": 139080000.0,
+      "damage_reduction": 0.0,
+      "crit_tier_needed": ""
+    },
+    {
+      "index": 20,
+      "world": 1,
+      "name": "Blasphemite",
+      "base_cost": 42.0,
+      "health": 347710000.0,
+      "damage_reduction": 0.0,
+      "crit_tier_needed": ""
+    },
+    {
+      "index": 21,
+      "world": 1,
+      "name": "Angelite",
+      "base_cost": 46.0,
+      "health": 869270000.0,
+      "damage_reduction": 0.0,
+      "crit_tier_needed": ""
+    },
+    {
+      "index": 22,
+      "world": 1,
+      "name": "Elysium",
+      "base_cost": 50.0,
+      "health": 2170000000.0,
+      "damage_reduction": 0.0,
+      "crit_tier_needed": ""
+    },
+    {
+      "index": 23,
+      "world": 1,
+      "name": "Enemite",
+      "base_cost": 60.0,
+      "health": 5430000000.0,
+      "damage_reduction": 0.0,
+      "crit_tier_needed": ""
+    },
+    {
+      "index": 24,
+      "world": 1,
+      "name": "Beepboopium",
+      "base_cost": 70.0,
+      "health": 13580000000.0,
+      "damage_reduction": 0.0,
+      "crit_tier_needed": ""
+    },
+    {
+      "index": 25,
+      "world": 1,
+      "name": "Radion-73",
+      "base_cost": 80.0,
+      "health": 33960000000.0,
+      "damage_reduction": 0.0,
+      "crit_tier_needed": ""
+    },
+    {
+      "index": 26,
+      "world": 1,
+      "name": "Cranium",
+      "base_cost": 90.0,
+      "health": 84890000000.0,
+      "damage_reduction": 0.0,
+      "crit_tier_needed": ""
+    },
+    {
+      "index": 27,
+      "world": 2,
+      "name": "Lapis",
+      "base_cost": 100.0,
+      "health": 424450000000.0,
+      "damage_reduction": 0.0,
+      "crit_tier_needed": "Super"
+    },
+    {
+      "index": 28,
+      "world": 2,
+      "name": "Quartz",
+      "base_cost": 110.0,
+      "health": 1060000000000.0,
+      "damage_reduction": 0.5,
+      "crit_tier_needed": ""
+    },
+    {
+      "index": 29,
+      "world": 2,
+      "name": "Glacialite",
+      "base_cost": 120.0,
+      "health": 2650000000000.0,
+      "damage_reduction": 0.75,
+      "crit_tier_needed": ""
+    },
+    {
+      "index": 30,
+      "world": 2,
+      "name": "Twinklestone",
+      "base_cost": 130.0,
+      "health": 19900000000000.0,
+      "damage_reduction": 0.0,
+      "crit_tier_needed": ""
+    },
+    {
+      "index": 31,
+      "world": 2,
+      "name": "Sandcasium",
+      "base_cost": 140.0,
+      "health": 16580000000000.0,
+      "damage_reduction": 0.75,
+      "crit_tier_needed": ""
+    },
+    {
+      "index": 32,
+      "world": 2,
+      "name": "Clamite",
+      "base_cost": 150.0,
+      "health": 41450000000000.0,
+      "damage_reduction": 0.0,
+      "crit_tier_needed": "Super"
+    },
+    {
+      "index": 33,
+      "world": 2,
+      "name": "Thunderstone",
+      "base_cost": 160.0,
+      "health": 103620000000000.0,
+      "damage_reduction": 0.6,
+      "crit_tier_needed": ""
+    },
+    {
+      "index": 34,
+      "world": 2,
+      "name": "Crabrock",
+      "base_cost": 170.0,
+      "health": 1040000000000000.0,
+      "damage_reduction": 0.0,
+      "crit_tier_needed": ""
+    },
+    {
+      "index": 35,
+      "world": 2,
+      "name": "Hailstone",
+      "base_cost": 180.0,
+      "health": 647660000000000.0,
+      "damage_reduction": 0.0,
+      "crit_tier_needed": "Ultra"
+    },
+    {
+      "index": 36,
+      "world": 2,
+      "name": "Frostbite",
+      "base_cost": 190.0,
+      "health": 1620000000000000.0,
+      "damage_reduction": 0.0,
+      "crit_tier_needed": "Ultra"
+    },
+    {
+      "index": 37,
+      "world": 2,
+      "name": "Icebloom",
+      "base_cost": 200.0,
+      "health": 1.619e+16,
+      "damage_reduction": 0.0,
+      "crit_tier_needed": ""
+    },
+    {
+      "index": 38,
+      "world": 2,
+      "name": "Pinguinus",
+      "base_cost": 210.0,
+      "health": 5.06e+16,
+      "damage_reduction": 0.0,
+      "crit_tier_needed": ""
+    },
+    {
+      "index": 39,
+      "world": 2,
+      "name": "Macawrock",
+      "base_cost": 238.0,
+      "health": 5.06e+16,
+      "damage_reduction": 0.85,
+      "crit_tier_needed": ""
+    },
+    {
+      "index": 40,
+      "world": 2,
+      "name": "Cocore",
+      "base_cost": 266.0,
+      "health": 1.265e+17,
+      "damage_reduction": 0.0,
+      "crit_tier_needed": "Ultra"
+    },
+    {
+      "index": 41,
+      "world": 2,
+      "name": "Rafflenium",
+      "base_cost": 294.0,
+      "health": 1.9e+18,
+      "damage_reduction": 0.0,
+      "crit_tier_needed": ""
+    },
+    {
+      "index": 42,
+      "world": 2,
+      "name": "Carnivorian",
+      "base_cost": 322.0,
+      "health": 7.906e+17,
+      "damage_reduction": 0.0,
+      "crit_tier_needed": ""
+    },
+    {
+      "index": 43,
+      "world": 2,
+      "name": "Infernite",
+      "base_cost": 350.0,
+      "health": 1.98e+18,
+      "damage_reduction": 0.0,
+      "crit_tier_needed": ""
+    },
+    {
+      "index": 44,
+      "world": 2,
+      "name": "Blood-Onyx",
+      "base_cost": 378.0,
+      "health": 4.94e+18,
+      "damage_reduction": 0.7,
+      "crit_tier_needed": ""
+    },
+    {
+      "index": 45,
+      "world": 2,
+      "name": "Cyrogem",
+      "base_cost": 406.0,
+      "health": 1.235e+19,
+      "damage_reduction": 0.0,
+      "crit_tier_needed": ""
+    },
+    {
+      "index": 46,
+      "world": 2,
+      "name": "Pinnaclite",
+      "base_cost": 434.0,
+      "health": 3.088e+19,
+      "damage_reduction": 0.0,
+      "crit_tier_needed": ""
+    },
+    {
+      "index": 47,
+      "world": 3,
+      "name": "Omeletite",
+      "base_cost": 502.0,
+      "health": 1.08e+21,
+      "damage_reduction": 0.0,
+      "crit_tier_needed": ""
+    },
+    {
+      "index": 48,
+      "world": 3,
+      "name": "Resinite",
+      "base_cost": 570.0,
+      "health": 3.8603e+20,
+      "damage_reduction": 0.0,
+      "crit_tier_needed": "Ultra"
+    },
+    {
+      "index": 49,
+      "world": 3,
+      "name": "Impactium",
+      "base_cost": 638.0,
+      "health": 9.6508e+20,
+      "damage_reduction": 0.0,
+      "crit_tier_needed": ""
+    },
+    {
+      "index": 50,
+      "world": 3,
+      "name": "Tricerastone",
+      "base_cost": 706.0,
+      "health": 2.171e+22,
+      "damage_reduction": 0.0,
+      "crit_tier_needed": ""
+    },
+    {
+      "index": 51,
+      "world": 3,
+      "name": "Duelysium",
+      "base_cost": 774.0,
+      "health": 6.03e+21,
+      "damage_reduction": 0.0,
+      "crit_tier_needed": "Ultra"
+    },
+    {
+      "index": 52,
+      "world": 3,
+      "name": "Arcusite",
+      "base_cost": 842.0,
+      "health": 1.508e+22,
+      "damage_reduction": 0.0,
+      "crit_tier_needed": ""
+    },
+    {
+      "index": 53,
+      "world": 3,
+      "name": "Phalanxite",
+      "base_cost": 910.0,
+      "health": 3.77e+22,
+      "damage_reduction": 0.0,
+      "crit_tier_needed": ""
+    },
+    {
+      "index": 54,
+      "world": 3,
+      "name": "Guardium",
+      "base_cost": 978.0,
+      "health": 9.425e+22,
+      "damage_reduction": 0.85,
+      "crit_tier_needed": ""
+    },
+    {
+      "index": 55,
+      "world": 3,
+      "name": "Cognite",
+      "base_cost": 1046.0,
+      "health": 2.3562e+23,
+      "damage_reduction": 0.0,
+      "crit_tier_needed": ""
+    },
+    {
+      "index": 56,
+      "world": 3,
+      "name": "Telophite",
+      "base_cost": 1114.0,
+      "health": 5.8904e+23,
+      "damage_reduction": 0.0,
+      "crit_tier_needed": "Omega"
+    },
+    {
+      "index": 57,
+      "world": 3,
+      "name": "Steamstone",
+      "base_cost": 1182.0,
+      "health": 1.47e+24,
+      "damage_reduction": 0.0,
+      "crit_tier_needed": ""
+    },
+    {
+      "index": 58,
+      "world": 3,
+      "name": "Equinine",
+      "base_cost": 1250.0,
+      "health": 3.68e+24,
+      "damage_reduction": 0.0,
+      "crit_tier_needed": ""
+    },
+    {
+      "index": 59,
+      "world": 3,
+      "name": "Dynamite",
+      "base_cost": 1458.0,
+      "health": 2.761e+25,
+      "damage_reduction": 0.0,
+      "crit_tier_needed": ""
+    },
+    {
+      "index": 60,
+      "world": 3,
+      "name": "Genevium",
+      "base_cost": 1666.0,
+      "health": 6.903e+25,
+      "damage_reduction": 0.0,
+      "crit_tier_needed": ""
+    },
+    {
+      "index": 61,
+      "world": 3,
+      "name": "Manhattite",
+      "base_cost": 1874.0,
+      "health": 1.7257e+26,
+      "damage_reduction": 0.0,
+      "crit_tier_needed": "Omega"
+    },
+    {
+      "index": 62,
+      "world": 3,
+      "name": "Rationium",
+      "base_cost": 2082.0,
+      "health": 3.88e+27,
+      "damage_reduction": 0.0,
+      "crit_tier_needed": ""
+    },
+    {
+      "index": 63,
+      "world": 3,
+      "name": "Vaporium",
+      "base_cost": 2290.0,
+      "health": 1.08e+27,
+      "damage_reduction": 0.0,
+      "crit_tier_needed": ""
+    },
+    {
+      "index": 64,
+      "world": 3,
+      "name": "Palmite",
+      "base_cost": 2498.0,
+      "health": 2.427e+28,
+      "damage_reduction": 0.0,
+      "crit_tier_needed": ""
+    },
+    {
+      "index": 65,
+      "world": 3,
+      "name": "Ransomite",
+      "base_cost": 2706.0,
+      "health": 6.74e+27,
+      "damage_reduction": 0.0,
+      "crit_tier_needed": ""
+    },
+    {
+      "index": 66,
+      "world": 3,
+      "name": "MVPD-1988",
+      "base_cost": 2914.0,
+      "health": 1.685e+28,
+      "damage_reduction": 0.0,
+      "crit_tier_needed": ""
+    },
+    {
+      "index": 67,
+      "world": 4,
+      "name": "Chronite",
+      "base_cost": 4122.0,
+      "health": 1.05e+33,
+      "damage_reduction": 0.0,
+      "crit_tier_needed": ""
+    },
+    {
+      "index": 68,
+      "world": 4,
+      "name": "Hattium",
+      "base_cost": 5330.0,
+      "health": 2.63e+33,
+      "damage_reduction": 0.0,
+      "crit_tier_needed": ""
+    },
+    {
+      "index": 69,
+      "world": 4,
+      "name": "Pishalvite",
+      "base_cost": 6538.0,
+      "health": 6.58e+33,
+      "damage_reduction": 0.0,
+      "crit_tier_needed": ""
+    },
+    {
+      "index": 70,
+      "world": 4,
+      "name": "Teatimium",
+      "base_cost": 7746.0,
+      "health": 1.65e+34,
+      "damage_reduction": 0.0,
+      "crit_tier_needed": ""
+    },
+    {
+      "index": 71,
+      "world": 4,
+      "name": "Rumium",
+      "base_cost": 8954.0,
+      "health": 4.11e+34,
+      "damage_reduction": 0.0,
+      "crit_tier_needed": ""
+    },
+    {
+      "index": 72,
+      "world": 4,
+      "name": "Anchorium",
+      "base_cost": 10162.0,
+      "health": 1.03e+35,
+      "damage_reduction": 0.0,
+      "crit_tier_needed": ""
+    },
+    {
+      "index": 73,
+      "world": 4,
+      "name": "Mateyum",
+      "base_cost": 11370.0,
+      "health": 2.57e+35,
+      "damage_reduction": 0.0,
+      "crit_tier_needed": ""
+    },
+    {
+      "index": 74,
+      "world": 4,
+      "name": "Hookite",
+      "base_cost": 12578.0,
+      "health": 6.43e+35,
+      "damage_reduction": 0.0,
+      "crit_tier_needed": ""
+    },
+    {
+      "index": 75,
+      "world": 4,
+      "name": "Carpetite",
+      "base_cost": 13786.0,
+      "health": 1.61e+36,
+      "damage_reduction": 0.0,
+      "crit_tier_needed": ""
+    },
+    {
+      "index": 76,
+      "world": 4,
+      "name": "Djinnium",
+      "base_cost": 14994.0,
+      "health": 4.02e+36,
+      "damage_reduction": 0.0,
+      "crit_tier_needed": ""
+    },
+    {
+      "index": 77,
+      "world": 4,
+      "name": "Sinbadium",
+      "base_cost": 16202.0,
+      "health": 1e+37,
+      "damage_reduction": 0.0,
+      "crit_tier_needed": ""
+    },
+    {
+      "index": 78,
+      "world": 4,
+      "name": "Turbanite",
+      "base_cost": 17410.0,
+      "health": 2.51e+37,
+      "damage_reduction": 0.0,
+      "crit_tier_needed": ""
+    },
+    {
+      "index": 79,
+      "world": 4,
+      "name": "Carriagum",
+      "base_cost": 18618.0,
+      "health": 5.64e+39,
+      "damage_reduction": 0.0,
+      "crit_tier_needed": ""
+    },
+    {
+      "index": 80,
+      "world": 4,
+      "name": "Crystal-Rose",
+      "base_cost": 19826.0,
+      "health": 1.56e+39,
+      "damage_reduction": 0.0,
+      "crit_tier_needed": ""
+    },
+    {
+      "index": 81,
+      "world": 4,
+      "name": "Frogstone",
+      "base_cost": 21034.0,
+      "health": 3.92e+39,
+      "damage_reduction": 0.0,
+      "crit_tier_needed": ""
+    },
+    {
+      "index": 82,
+      "world": 4,
+      "name": "Slipperite",
+      "base_cost": 22242.0,
+      "health": 9.8e+39,
+      "damage_reduction": 0.0,
+      "crit_tier_needed": ""
+    },
+    {
+      "index": 83,
+      "world": 4,
+      "name": "Jellystone",
+      "base_cost": 23450.0,
+      "health": 2.2e+41,
+      "damage_reduction": 0.0,
+      "crit_tier_needed": ""
+    },
+    {
+      "index": 84,
+      "world": 4,
+      "name": "Lollipopite",
+      "base_cost": 24658.0,
+      "health": 6.13e+40,
+      "damage_reduction": 0.0,
+      "crit_tier_needed": ""
+    },
+    {
+      "index": 85,
+      "world": 4,
+      "name": "Mintium",
+      "base_cost": 25866.0,
+      "health": 1.53e+41,
+      "damage_reduction": 0.0,
+      "crit_tier_needed": ""
+    },
+    {
+      "index": 86,
+      "world": 4,
+      "name": "Neopolium",
+      "base_cost": 27074.0,
+      "health": 3.83e+41,
+      "damage_reduction": 0.0,
+      "crit_tier_needed": ""
+    }
+  ],
+  "veins": [
+    {
+      "index": 1,
+      "world": 1,
+      "name": "Stone Vein",
+      "first_floor": 1,
+      "last_floor": 8,
+      "rarity": 15.0,
+      "first_ore": 1,
+      "last_ore": 5
+    },
+    {
+      "index": 2,
+      "world": 1,
+      "name": "Magma Vein",
+      "first_floor": 9,
+      "last_floor": 18,
+      "rarity": 20.0,
+      "first_ore": 6,
+      "last_ore": 10
+    },
+    {
+      "index": 3,
+      "world": 1,
+      "name": "Virtual Vein",
+      "first_floor": 19,
+      "last_floor": 24,
+      "rarity": 25.0,
+      "first_ore": 11,
+      "last_ore": 14
+    },
+    {
+      "index": 4,
+      "world": 1,
+      "name": "Space Vein",
+      "first_floor": 25,
+      "last_floor": 30,
+      "rarity": 30.0,
+      "first_ore": 15,
+      "last_ore": 18
+    },
+    {
+      "index": 5,
+      "world": 1,
+      "name": "Cloud Vein",
+      "first_floor": 31,
+      "last_floor": 36,
+      "rarity": 35.0,
+      "first_ore": 19,
+      "last_ore": 22
+    },
+    {
+      "index": 6,
+      "world": 1,
+      "name": "Atomic Vein",
+      "first_floor": 37,
+      "last_floor": 42,
+      "rarity": 40.0,
+      "first_ore": 23,
+      "last_ore": 26
+    },
+    {
+      "index": 7,
+      "world": 2,
+      "name": "Deep Sea Vein",
+      "first_floor": 43,
+      "last_floor": 48,
+      "rarity": 50.0,
+      "first_ore": 27,
+      "last_ore": 30
+    },
+    {
+      "index": 8,
+      "world": 2,
+      "name": "Beach Vein",
+      "first_floor": 49,
+      "last_floor": 54,
+      "rarity": 50.0,
+      "first_ore": 31,
+      "last_ore": 34
+    },
+    {
+      "index": 9,
+      "world": 2,
+      "name": "Valley Vein",
+      "first_floor": 55,
+      "last_floor": 60,
+      "rarity": 50.0,
+      "first_ore": 35,
+      "last_ore": 38
+    },
+    {
+      "index": 10,
+      "world": 2,
+      "name": "Jungle Vein",
+      "first_floor": 61,
+      "last_floor": 66,
+      "rarity": 50.0,
+      "first_ore": 39,
+      "last_ore": 42
+    },
+    {
+      "index": 11,
+      "world": 2,
+      "name": "Volcano Vein",
+      "first_floor": 67,
+      "last_floor": 72,
+      "rarity": 50.0,
+      "first_ore": 43,
+      "last_ore": 46
+    },
+    {
+      "index": 12,
+      "world": 3,
+      "name": "Jurassic Vein",
+      "first_floor": 73,
+      "last_floor": 78,
+      "rarity": 70.0,
+      "first_ore": 47,
+      "last_ore": 50
+    },
+    {
+      "index": 13,
+      "world": 3,
+      "name": "Roman Vein",
+      "first_floor": 79,
+      "last_floor": 84,
+      "rarity": 70.0,
+      "first_ore": 51,
+      "last_ore": 54
+    },
+    {
+      "index": 14,
+      "world": 3,
+      "name": "Industrial Vein",
+      "first_floor": 85,
+      "last_floor": 90,
+      "rarity": 70.0,
+      "first_ore": 55,
+      "last_ore": 58
+    },
+    {
+      "index": 15,
+      "world": 3,
+      "name": "Warfront Vein",
+      "first_floor": 91,
+      "last_floor": 96,
+      "rarity": 70.0,
+      "first_ore": 59,
+      "last_ore": 62
+    },
+    {
+      "index": 16,
+      "world": 3,
+      "name": "Neon Vein",
+      "first_floor": 97,
+      "last_floor": 102,
+      "rarity": 70.0,
+      "first_ore": 63,
+      "last_ore": 66
+    },
+    {
+      "index": 17,
+      "world": 4,
+      "name": "Wonderland Vein",
+      "first_floor": 103,
+      "last_floor": 108,
+      "rarity": 100.0,
+      "first_ore": 67,
+      "last_ore": 70
+    },
+    {
+      "index": 18,
+      "world": 4,
+      "name": "Pirate Vein",
+      "first_floor": 109,
+      "last_floor": 114,
+      "rarity": 100.0,
+      "first_ore": 71,
+      "last_ore": 74
+    },
+    {
+      "index": 19,
+      "world": 4,
+      "name": "Arabian Vein",
+      "first_floor": 115,
+      "last_floor": 120,
+      "rarity": 100.0,
+      "first_ore": 75,
+      "last_ore": 78
+    },
+    {
+      "index": 20,
+      "world": 4,
+      "name": "Enchanted Vein",
+      "first_floor": 121,
+      "last_floor": 126,
+      "rarity": 100.0,
+      "first_ore": 79,
+      "last_ore": 82
+    },
+    {
+      "index": 21,
+      "world": 4,
+      "name": "Candyland Vein",
+      "first_floor": 127,
+      "last_floor": 132,
+      "rarity": 100.0,
+      "first_ore": 83,
+      "last_ore": 86
+    }
+  ],
+  "floor_modifiers": [
+    {
+      "from": 69,
+      "to": 72,
+      "golden_floor_chance": 0.5,
+      "rainbow_multi_x": null,
+      "golden_ore_multi_x": null,
+      "prismatic_chance_delta": null,
+      "portal_chance_x": null,
+      "game_speed_x": null,
+      "note": "Golden floor = 50%"
+    },
+    {
+      "from": 75,
+      "to": 78,
+      "golden_floor_chance": 0.5,
+      "rainbow_multi_x": null,
+      "golden_ore_multi_x": null,
+      "prismatic_chance_delta": null,
+      "portal_chance_x": null,
+      "game_speed_x": null,
+      "note": "Golden floor = 50%"
+    },
+    {
+      "from": 81,
+      "to": 84,
+      "golden_floor_chance": 0.45,
+      "rainbow_multi_x": null,
+      "golden_ore_multi_x": null,
+      "prismatic_chance_delta": null,
+      "portal_chance_x": null,
+      "game_speed_x": null,
+      "note": "Golden floor = 45%"
+    },
+    {
+      "from": 87,
+      "to": 90,
+      "golden_floor_chance": 0.4,
+      "rainbow_multi_x": null,
+      "golden_ore_multi_x": null,
+      "prismatic_chance_delta": null,
+      "portal_chance_x": null,
+      "game_speed_x": null,
+      "note": "Golden floor = 40%"
+    },
+    {
+      "from": 91,
+      "to": 94,
+      "golden_floor_chance": 0.45,
+      "rainbow_multi_x": null,
+      "golden_ore_multi_x": null,
+      "prismatic_chance_delta": null,
+      "portal_chance_x": null,
+      "game_speed_x": null,
+      "note": "Golden floor = 45%"
+    },
+    {
+      "from": 99,
+      "to": 102,
+      "golden_floor_chance": 0.4,
+      "rainbow_multi_x": null,
+      "golden_ore_multi_x": null,
+      "prismatic_chance_delta": null,
+      "portal_chance_x": null,
+      "game_speed_x": null,
+      "note": "Golden floor = 40%"
+    },
+    {
+      "from": 105,
+      "to": 108,
+      "golden_floor_chance": 0.4,
+      "rainbow_multi_x": null,
+      "golden_ore_multi_x": null,
+      "prismatic_chance_delta": null,
+      "portal_chance_x": null,
+      "game_speed_x": null,
+      "note": "Golden floor = 40%"
+    },
+    {
+      "from": 111,
+      "to": 114,
+      "golden_floor_chance": 0.35,
+      "rainbow_multi_x": null,
+      "golden_ore_multi_x": null,
+      "prismatic_chance_delta": null,
+      "portal_chance_x": null,
+      "game_speed_x": null,
+      "note": "Golden floor = 35%"
+    },
+    {
+      "from": 117,
+      "to": 120,
+      "golden_floor_chance": 0.3,
+      "rainbow_multi_x": null,
+      "golden_ore_multi_x": null,
+      "prismatic_chance_delta": null,
+      "portal_chance_x": null,
+      "game_speed_x": null,
+      "note": "Golden floor = 30%"
+    },
+    {
+      "from": 127,
+      "to": 130,
+      "golden_floor_chance": 0.3,
+      "rainbow_multi_x": null,
+      "golden_ore_multi_x": null,
+      "prismatic_chance_delta": null,
+      "portal_chance_x": null,
+      "game_speed_x": null,
+      "note": "Golden floor = 30%"
+    },
+    {
+      "from": 65,
+      "to": 66,
+      "golden_floor_chance": null,
+      "rainbow_multi_x": 0.5,
+      "golden_ore_multi_x": null,
+      "prismatic_chance_delta": null,
+      "portal_chance_x": null,
+      "game_speed_x": null,
+      "note": "Rainbow multi 0.50x"
+    },
+    {
+      "from": 85,
+      "to": 86,
+      "golden_floor_chance": null,
+      "rainbow_multi_x": 0.5,
+      "golden_ore_multi_x": null,
+      "prismatic_chance_delta": null,
+      "portal_chance_x": null,
+      "game_speed_x": null,
+      "note": "Rainbow multi 0.50x (Cognite)"
+    },
+    {
+      "from": 101,
+      "to": 102,
+      "golden_floor_chance": null,
+      "rainbow_multi_x": 0.4,
+      "golden_ore_multi_x": null,
+      "prismatic_chance_delta": null,
+      "portal_chance_x": null,
+      "game_speed_x": null,
+      "note": "Rainbow multi 0.40x"
+    },
+    {
+      "from": 109,
+      "to": 110,
+      "golden_floor_chance": null,
+      "rainbow_multi_x": 0.4,
+      "golden_ore_multi_x": null,
+      "prismatic_chance_delta": null,
+      "portal_chance_x": null,
+      "game_speed_x": null,
+      "note": "Rainbow multi 0.40x"
+    },
+    {
+      "from": 115,
+      "to": 116,
+      "golden_floor_chance": null,
+      "rainbow_multi_x": null,
+      "golden_ore_multi_x": 0.5,
+      "prismatic_chance_delta": null,
+      "portal_chance_x": null,
+      "game_speed_x": null,
+      "note": "Golden ore multi 0.50x"
+    },
+    {
+      "from": 123,
+      "to": 126,
+      "golden_floor_chance": null,
+      "rainbow_multi_x": null,
+      "golden_ore_multi_x": null,
+      "prismatic_chance_delta": -0.15,
+      "portal_chance_x": null,
+      "game_speed_x": null,
+      "note": "Prismatic floor -15%"
+    },
+    {
+      "from": 103,
+      "to": 106,
+      "golden_floor_chance": null,
+      "rainbow_multi_x": null,
+      "golden_ore_multi_x": null,
+      "prismatic_chance_delta": null,
+      "portal_chance_x": 0.4,
+      "game_speed_x": null,
+      "note": "Portal chance 0.40x"
+    },
+    {
+      "from": 129,
+      "to": 132,
+      "golden_floor_chance": null,
+      "rainbow_multi_x": null,
+      "golden_ore_multi_x": null,
+      "prismatic_chance_delta": null,
+      "portal_chance_x": 0.4,
+      "game_speed_x": null,
+      "note": "Portal chance 0.40x"
+    },
+    {
+      "from": 71,
+      "to": 72,
+      "golden_floor_chance": null,
+      "rainbow_multi_x": null,
+      "golden_ore_multi_x": null,
+      "prismatic_chance_delta": null,
+      "portal_chance_x": null,
+      "game_speed_x": 0.75,
+      "note": "Game speed -25%"
+    },
+    {
+      "from": 89,
+      "to": 92,
+      "golden_floor_chance": null,
+      "rainbow_multi_x": null,
+      "golden_ore_multi_x": null,
+      "prismatic_chance_delta": null,
+      "portal_chance_x": null,
+      "game_speed_x": 0.75,
+      "note": "Game speed -25%"
+    },
+    {
+      "from": 97,
+      "to": 98,
+      "golden_floor_chance": null,
+      "rainbow_multi_x": null,
+      "golden_ore_multi_x": null,
+      "prismatic_chance_delta": null,
+      "portal_chance_x": null,
+      "game_speed_x": 0.75,
+      "note": "Game speed -25%"
+    },
+    {
+      "from": 119,
+      "to": 120,
+      "golden_floor_chance": null,
+      "rainbow_multi_x": null,
+      "golden_ore_multi_x": null,
+      "prismatic_chance_delta": null,
+      "portal_chance_x": null,
+      "game_speed_x": 0.7,
+      "note": "Game speed -30%"
+    },
+    {
+      "from": 121,
+      "to": 124,
+      "golden_floor_chance": null,
+      "rainbow_multi_x": null,
+      "golden_ore_multi_x": null,
+      "prismatic_chance_delta": null,
+      "portal_chance_x": null,
+      "game_speed_x": 0.6,
+      "note": "Game speed -40%"
+    }
+  ]
+}

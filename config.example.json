@@ -1,0 +1,127 @@
+{
+  "version": 2,
+  "engine": {
+    "adb_path": "C:\\Program Files\\BlueStacks_nxt\\HD-Adb.exe",
+    "adb_serial": "127.0.0.1:5555",
+    "device_base": [
+      1080,
+      1920
+    ],
+    "interval_ms": 400,
+    "press_ms": 120,
+    "run_once_timeout": 120,
+    "item_timeout": 30,
+    "card_shot": true,
+    "card_shot_keep_days": 7,
+    "scales": [
+      0.97,
+      1.0,
+      1.03
+    ]
+  },
+  "auto_start": false,
+  "game_json": {
+    "enabled": false,
+    "interval_minutes": 30
+  },
+  "window": {
+    "pos": [
+      439,
+      30
+    ],
+    "size": [
+      1340,
+      0
+    ]
+  },
+  "loop": {
+    "gap_minutes": 15,
+    "gap_seconds": 0
+  },
+  "scripts": {
+    "main_order": [
+      "AutoFarm",
+      "Card",
+      "Store",
+      "Lootbug",
+      "Founder&Lootfrog",
+      "Bomb",
+      "Drone"
+    ],
+    "gap_order": [
+      "Obelisk",
+      "Event",
+      "Arcanist",
+      "Codes"
+    ],
+    "items": {
+      "AutoFarm": {
+        "enabled": false,
+        "queue": [],
+        "show_w4_for_w1_w3": false,
+        "vein_morph_chance": 0.0,
+        "vein_golden_chance": 0.0,
+        "drone_presets": {
+          "ore_void": [],
+          "ore_no_void": [],
+          "vein_void": [],
+          "vein_no_void": []
+        },
+        "finish_default": {
+          "enabled": true,
+          "floor": 1,
+          "drones": [],
+          "auto_bomb": "Bomb Of Plenty (G)"
+        }
+      },
+      "Card": {
+        "enabled": true
+      },
+      "Drone": {
+        "enabled": true,
+        "upgrade": true,
+        "buy_oil": true,
+        "refuel": true
+      },
+      "Store": {
+        "enabled": true,
+        "min_fill": 0.5
+      },
+      "Founder&Lootfrog": {
+        "enabled": true
+      },
+      "Lootbug": {
+        "enabled": true,
+        "drift_threshold": 150
+      },
+      "Bomb": {
+        "enabled": true,
+        "queue": [
+          "Cherry Bomb",
+          "Gem Bomb (G)",
+          "Battery Bomb",
+          "D20 Bomb",
+          "Founders Bomb"
+        ],
+        "close_panel": true
+      },
+      "Obelisk": {
+        "enabled": false,
+        "hold_seconds": 66,
+        "cooldown_seconds": 35
+      },
+      "Event": {
+        "enabled": true,
+        "pick_mode": "resource_gift",
+        "gift_quiet_minutes": 90
+      },
+      "Arcanist": {
+        "enabled": true
+      },
+      "Codes": {
+        "enabled": true,
+        "interval_hours": 6
+      }
+    }
+  }
+}

@@ -1,0 +1,33 @@
+# 打包产物（用 PyInstaller 重新打包生成，不入库）
+*.exe
+_internal/
+dist/
+build/
+*.spec
+*.zip
+
+# 本地真实运行配置（请参考 config.example.json）
+config.json
+
+# Python 缓存
+__pycache__/
+*.py[cod]
+.ruff_cache/
+
+# 临时、编辑器与系统文件
+*.log
+*.tmp
+*.bak
+*.swp
+*.orig
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+
+# 运行期生成（含日志、截图、状态文件与游戏 JSON 缓存）
+logs/
+
+# 说明：
+# - 真实 config.json 已排除，入库仅保留脱敏配置模板 config.example.json
+# - data/、templates/ 与 models/ 入库，保证克隆后自包含可运行
