@@ -13,14 +13,14 @@ from .base import RecognizerBase, LOOTBUG_COUNTER_MIN_SCORE, LOOTBUG_COUNTER_NUM
 
 
 class DroneRecognizer(RecognizerBase):
-    def _lootbug_counter_value(self, frame):
-        """读左侧虫图标旁的计数；找不到图标或读不出数字返回 None。"""
+    def _lootbug_counter_detail(self, frame) -> tuple[int | None, str]:
+        """读左侧虫图标旁的计数，返回 (数值或None, 状态码: ok/no_template/no_icon/no_digits)。"""
         tpl = self._io.template_for_match("LootbugDriftIcon")
         if tpl is None:
             if not getattr(self, "_lootbug_icon_warned", False):
                 self._io.log("缺少 LootbugDriftIcon.png，Lootbug 计数识别不可用，按原位点击")
                 self._lootbug_icon_warned = True
-            return None
+            return None, "no_template"
         sx, sy = self._viewport.frame_scale(frame.shape[:2])
         counter_region = [
             int(round(LOOTBUG_COUNTER_REGION[0] * sx)),
@@ -31,10 +31,7 @@ class DroneRecognizer(RecognizerBase):
         hit = match_one(frame, tpl, LOOTBUG_COUNTER_MIN_SCORE,
                         [max(0.01, sy)], counter_region)
         if hit is None:
-            if not getattr(self, "_lootbug_icon_miss_warned", False):
-                self._io.log("Lootbug 计数图标未找到（蓝框内没有匹配到）")
-                self._lootbug_icon_miss_warned = True
-            return None
+            return None, "no_icon"
         _, (cx, cy) = hit
         ih = max(1, int(round(tpl.shape[0] * sy)))
         iw = max(1, int(round(tpl.shape[1] * sx)))
@@ -46,9 +43,13 @@ class DroneRecognizer(RecognizerBase):
         y1 = min(fh, y0 + max(1, int(round(LOOTBUG_COUNTER_NUM_H * sy))))
         crop = frame[y0:y1, x0:x1]
         if crop.size == 0:
-            return None
+            return None, "no_digits"
         b, g, r = cv2.split(crop)
-        mask = ((b > 170) & (g > 170) & (r > 170)).astype(np.uint8) * 255
+        # 兼容白色常态数字与亮绿色（满囤积态）数字
+        mask = (
+            ((b > 170) & (g > 170) & (r > 170))
+            | ((g > 170) & (r < 200) & (b < 160))
+        ).astype(np.uint8) * 255
         cnts, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL,
                                   cv2.CHAIN_APPROX_SIMPLE)
         boxes = []
@@ -64,9 +65,9 @@ class DroneRecognizer(RecognizerBase):
                 boxes.append((bx, by, bw, bh, c))
         if not boxes:
             if not getattr(self, "_lootbug_digit_miss_warned", False):
-                self._io.log("Lootbug 计数数字区域没有白色数字")
+                self._io.log("Lootbug 计数数字区域未识别到白/绿色数字")
                 self._lootbug_digit_miss_warned = True
-            return None
+            return None, "no_digits"
         boxes.sort(key=lambda box: box[0])
         left = min(b[0] for b in boxes)
         right = max(b[0] + b[2] for b in boxes)
@@ -75,11 +76,11 @@ class DroneRecognizer(RecognizerBase):
         tight = crop[max(0, top - 2):bottom + 2,
                      max(0, left - 2):right + 2]
         if tight.size == 0:
-            return None
+            return None, "no_digits"
 
         # 左栏数字和事件计时器用的不是同一套字体，通用 OCR 对单个数字
         # （比如计数只有 2）容易读空。优先用左栏自己的 0~9 二值字模，
-        # 每个白色连通块裁出来逐个比对；这块字体实测 IoU 1.0，单/多位数都稳。
+        # 每个前景连通块裁出来逐个比对；这块字体实测 IoU 0.94~1.0，白/绿均稳。
         glyphs = getattr(self, "_lootbug_counter_digits", None)
         if glyphs is None:
             glyphs = load_lootbug_counter_digits()
@@ -101,11 +102,11 @@ class DroneRecognizer(RecognizerBase):
                 if best_score >= LOOTBUG_DIGIT_MIN_SCORE:
                     chars.append(best)
             if chars and len(chars) <= 5:
-                return int("".join(chars))
+                return int("".join(chars)), "ok"
 
         # 字模缺失/不匹配时再退回 RapidOCR（2~4 位数字能读，但单位数可能读空）
         if self._rapid_ocr_engine() is None:
-            return None
+            return None, "no_digits"
         for scale, interp in ((4, cv2.INTER_NEAREST),
                               (4, cv2.INTER_CUBIC),
                               (5, cv2.INTER_NEAREST)):
@@ -114,8 +115,8 @@ class DroneRecognizer(RecognizerBase):
             text = "".join(line[4] for line in self._rapid_ocr_lines(big))
             text_digits = "".join(ch for ch in text if ch.isdigit())
             if text_digits and len(text_digits) <= 5:
-                return int(text_digits)
-        return None
+                return int(text_digits), "ok"
+        return None, "no_digits"
 
     @staticmethod
     def _glyph_pad(glyph, canvas_h=26, canvas_w=18):

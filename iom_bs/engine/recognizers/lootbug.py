@@ -7,7 +7,7 @@ import time
 
 import cv2
 
-from ...vision import find_all
+from ...vision import BOMB_PANEL_TOGGLE_POS, find_all, match_one
 from .card import CardRecognizer
 from .drone import DroneRecognizer
 from .base import LOOTBUG_BAG_CONFIRM_TIMEOUT, LOOTBUG_BAG_MAX_CANDIDATES, LOOTBUG_BAG_MIN_SCORE, LOOTBUG_BAG_REGION, LOOTBUG_DEFAULT_DRIFT_THRESHOLD
@@ -69,10 +69,22 @@ class LootbugRecognizer(CardRecognizer, DroneRecognizer):
         anchor = item.get("trigger_pos")
         if not anchor:
             anchor = self._viewport.point([575, 983])
-        value = self._lootbug_counter_value(frame)
-        if (value is None
+        value, reason = self._lootbug_counter_detail(frame)
+        if reason == "no_icon":
+            # 若 Bomb 面板开着会遮挡左栏底部（y≈1196）的 Lootbug 图标：先顺手关闭再重读
+            fire_tpl = self._io.template_for_match("FireAll")
+            if fire_tpl is not None and match_one(frame, fire_tpl, 0.78, self._viewport.scales) is not None:
+                self._io.log("Lootbug 左栏被 Bomb 面板遮挡，先关闭面板再重读计数")
+                self._io.click(*self._viewport.point(BOMB_PANEL_TOGGLE_POS))
+                if not self._io.sleep(0.55):
+                    return False
+                fresh = self._io.grab_checked(0.5)
+                if fresh is not None:
+                    frame = fresh
+                    value, reason = self._lootbug_counter_detail(frame)
+        if (value is None and reason != "no_template"
                 and self._io.template_for_match("LootbugDriftIcon") is not None):
-            # 计数读不出多半被左侧卡牌提示框挡住：联动清一次 Card 再重读
+            # 计数读不出可能被左侧卡牌提示框挡住：联动清一次 Card 再重读
             self._io.log("Lootbug 计数读取失败，联动执行一次 Card 清理提示框")
             cleared = self.clear_card_popups()
             self._io.record_hits("Card", cleared)
@@ -83,8 +95,13 @@ class LootbugRecognizer(CardRecognizer, DroneRecognizer):
                 frame = fresh
             self._io.log("Lootbug 联动 Card 清理结束（消除 %d 个），重新读取计数"
                       % cleared)
-            value = self._lootbug_counter_value(frame)
+            value, reason = self._lootbug_counter_detail(frame)
         if value is None:
+            if reason == "no_icon":
+                # 场上/囤积为 0 只时左栏本来就不显示 Lootbug 图标，不算识别失败
+                self._io.log("Lootbug 左栏未见计数图标（当前可能为 0 只），按原位 (%d, %d) 点击"
+                          % (int(anchor[0]), int(anchor[1])))
+                return False
             shot = self.save_shot(
                 frame, "Lootbug counter fail", force=True)
             self._io.log("Lootbug 计数识别失败，按原位 (%d, %d) 点击 ｜ 截图：%s"

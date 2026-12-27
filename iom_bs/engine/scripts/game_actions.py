@@ -601,12 +601,12 @@ class GameActionsMixin:
             frame = self._grab_checked(0.5)
             if frame is None:
                 return False
-            ready = self._recognizer.statue_button_ready(frame)
-            if not ready and self._sleep(0.5):
+            btn_state = self._recognizer.statue_button_state(frame)
+            if btn_state == "none" and self._sleep(0.5):
                 frame = self._grab_checked(0.4)
-                ready = (self._recognizer.statue_button_ready(frame)
-                         if frame is not None else False)
-            if not ready:
+                btn_state = (self._recognizer.statue_button_state(frame)
+                             if frame is not None else "none")
+            if btn_state == "none":
                 shot = self._recognizer.save_shot(
                     frame, "Construct statue button not ready", force=True)
                 self._log("Construct %s 按钮非亮红可点态，取消点击%s"
@@ -614,10 +614,16 @@ class GameActionsMixin:
                              (" ｜ 截图：" + shot) if shot else ""))
                 return False
 
-            self._click(*self._scale_point(STATUE_ACTION_POS), press_ms=160)
+            action_pt = self._scale_point(STATUE_ACTION_POS)
+            if btn_state == "red":
+                # 雕像建造/镀金/白金化需双击确认：首击进入待确认态，二击真正建造
+                self._click(*action_pt, press_ms=150)
+                if not self._sleep(0.45):
+                    return False
+            self._click(*action_pt, press_ms=150)
             if not self._sleep(0.9):
                 return False
-            self._log("Construct 已点击建造 %s" % (step_label or "下一座雕像"))
+            self._log("Construct 已双击确认建造 %s" % (step_label or "下一座雕像"))
             return True
         finally:
             if entered and not self._stop_flag.is_set() and not self._round_invalid:

@@ -175,16 +175,25 @@ class FarmRecognizer(RecognizerBase):
             return "red"
         return "none"
 
-    def statue_button_ready(self, frame) -> bool:
-        """判定 Construct → Statues 行动按钮（Build/Gild/Platinize）是否为亮红可点态。"""
+    def statue_button_state(self, frame) -> str:
+        """判定 Construct → Statues 行动按钮态：orange(待二击确认) / red(亮红可点) / none(暗红或缺失)。"""
         if frame is None or frame.size == 0:
-            return False
+            return "none"
         x1, y1, x2, y2 = self._viewport.xyxy(STATUE_ACTION_BOX, frame.shape[:2])
         patch = frame[y1:y2, x1:x2]
         if patch.size == 0:
-            return False
+            return "none"
         b = patch[:, :, 0].astype(np.int16)
         g = patch[:, :, 1].astype(np.int16)
         r = patch[:, :, 2].astype(np.int16)
+        orange = float(((r > 190) & (g > 85) & (g < 155) & (b < 70)).mean())
+        if orange >= STATUE_ACTION_RED_MIN:
+            return "orange"
         bright_red = float(((r > 135) & (g < 70) & (b < 70)).mean())
-        return bright_red >= STATUE_ACTION_RED_MIN
+        if bright_red >= STATUE_ACTION_RED_MIN:
+            return "red"
+        return "none"
+
+    def statue_button_ready(self, frame) -> bool:
+        """判定 Construct → Statues 行动按钮（Build/Gild/Platinize）是否为可点态（亮红或待确认橙）。"""
+        return self.statue_button_state(frame) in ("red", "orange")
