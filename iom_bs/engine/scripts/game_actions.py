@@ -16,6 +16,8 @@ from ...game_json import (
     read_windows_clipboard, save_game_json_cache,
     validate_game_stats_payload, write_windows_clipboard,
 )
+from ...stargazing import detect_rotation_from_floor
+from ...statues import STAR_INDEX
 from ...vision import (
     BOMB_AUTO_POS, BOMB_PANEL_TOGGLE_POS,
     CONSTRUCT_ENTRY_POS, CONSTRUCT_MENU_POS, CONSTRUCT_STATUES_POS,
@@ -27,6 +29,9 @@ from ...vision import (
     FLOOR_GRID_DY, FLOOR_GRID_X, FLOOR_GRID_Y0, FLOOR_WORLD_POS,
     MAIN_AUTO_POS, MINECART_CLOSE_POS, MINECART_ENTRY_POS,
     MINECART_TAB_DX, MINECART_TAB_X0, MINECART_TAB_Y,
+    STARGAZING_ENTRY_POS, STARGAZING_HOLD_CENTER_POS,
+    STARGAZING_MENU_POS, STARGAZING_SCROLL_DOWN, STARGAZING_SCROLL_UP,
+    STARGAZING_TAB_POS, STARGAZING_WISH_POS, STARGAZING_WISH_ROTATION_POS,
     STATS_ENTRY_POS, STATS_EXPORT_POS, STATS_MENU_POS,
     STATS_SCROLL_END, STATS_SCROLL_START, STATS_SCROLL_TIMES,
     STATUE_ACTION_POS,
@@ -87,7 +92,7 @@ class GameActionsMixin:
             need_cache_enabled = any(
                 bool(scripts_items.get(k, {}).get("enabled", False))
                 or bool(top_items.get(k, {}).get("enabled", False))
-                for k in ("AutoFarm", "Construct")
+                for k in ("AutoFarm", "Construct", "Stargazing")
             )
         _, has_cache = load_game_json_cache(GAME_JSON_PATH)
         # 仅当用户开启了定时抓取，或者启用了 AutoFarm / Construct 且尚无任何缓存时触发
@@ -619,3 +624,296 @@ class GameActionsMixin:
                 self._sleep(0.75)
                 if self._page_state() != "main":
                     self._back_to_main(quiet=True)
+
+    # ------------------------------------------------------------ 合约预留与观星原语
+
+    def _maybe_switch_contract(self, mode: str, enabled: bool, *, log_prefix: str = ""):
+        """预留：未来合约（Contracts）模块接入后的自动切换钩子。"""
+        if not enabled:
+            return
+        last_mode = getattr(self, "_last_contract_mode_hint", "")
+        if last_mode != mode:
+            self._last_contract_mode_hint = mode
+            self._log("%s 合约自动切换已预留（目标模式：%s，待合约模块接入后自动执行）"
+                      % (log_prefix or "Contracts", mode))
+
+    def _hold_screen_center_segment(self, seconds: float) -> bool:
+        """在主界面分段长按屏幕中心（+25% 观星效率），段长受调用方控制以便及时响应暂停/停止。"""
+        dur = max(0.5, float(seconds or 0.0))
+        if self._stop_flag.is_set() or self._round_invalid:
+            return False
+        pt = self._scale_point(STARGAZING_HOLD_CENTER_POS)
+        try:
+            self._device.drag(pt, pt, duration=dur)
+            return True
+        except Exception:
+            return False
+
+    def _stargazing_enter(self, tab: str = "stars", log_prefix: str = "Stargazing") -> bool:
+        """从主界面进入 Stargazing 指定子页（stars / upgrades / super_stars / black_hole）。"""
+        if self._stop_flag.is_set() or self._round_invalid:
+            return False
+        if not self._ensure_main(log_prefix):
+            return False
+        if not self._recovery.guard_foreground(log_prefix):
+            return False
+        self._click(*self._scale_point(STARGAZING_MENU_POS))
+        if not self._sleep(0.8):
+            return False
+        self._click(*self._scale_point(STARGAZING_ENTRY_POS), press_ms=150)
+        if not self._sleep(0.9):
+            return False
+        tab_pt = STARGAZING_TAB_POS.get(tab)
+        if tab_pt is not None:
+            self._click(*self._scale_point(tab_pt), press_ms=140)
+            if not self._sleep(0.75):
+                return False
+        return True
+
+    def _stargazing_exit(self):
+        if not self._stop_flag.is_set() and not self._round_invalid:
+            self._click(*self._scale_point(EVENT_EXIT_POS))
+            self._sleep(0.75)
+            if self._page_state() != "main":
+                self._back_to_main(quiet=True)
+
+    def _stargazing_locate_star_card(self, star_name: str, *, max_scrolls: int = 16) -> tuple[dict | None, object]:
+        """在已打开的 Stars 子页滚动定位目标星星卡片，返回 (卡片字典或None, 最后一帧)。"""
+        want_idx = STAR_INDEX.get(star_name)
+        if want_idx is None:
+            return None, None
+        down_s, down_e = self._scale_point(STARGAZING_SCROLL_DOWN[0]), self._scale_point(STARGAZING_SCROLL_DOWN[1])
+        up_s, up_e = self._scale_point(STARGAZING_SCROLL_UP[0]), self._scale_point(STARGAZING_SCROLL_UP[1])
+
+        last_frame = None
+        for _ in range(max_scrolls):
+            if self._stop_flag.is_set() or self._round_invalid:
+                return None, last_frame
+            frame = self._grab_checked(0.45)
+            if frame is None:
+                return None, None
+            last_frame = frame
+            cards = self._recognizer.read_visible_star_cards(frame)
+            for c in cards:
+                if c["name"] == star_name:
+                    if c["fully_visible"]:
+                        return c, frame
+                    # 半露在底部：轻轻向下再滚小半屏
+                    self._device.drag(down_s, self._scale_point((540, 960)), duration=0.32)
+                    if not self._sleep(0.45):
+                        return None, frame
+                    frame2 = self._grab_checked(0.4)
+                    if frame2 is not None:
+                        for c2 in self._recognizer.read_visible_star_cards(frame2):
+                            if c2["name"] == star_name:
+                                return c2, frame2
+                    return c, frame
+            if not cards:
+                self._device.drag(down_s, down_e, duration=0.38)
+            else:
+                min_vis = min(c["index"] for c in cards)
+                max_vis = max(c["index"] for c in cards)
+                if want_idx < min_vis:
+                    self._device.drag(up_s, up_e, duration=0.38)
+                elif want_idx > max_vis:
+                    self._device.drag(down_s, down_e, duration=0.38)
+                else:
+                    self._device.drag(down_s, self._scale_point((540, 1020)), duration=0.32)
+            if not self._sleep(0.48):
+                return None, last_frame
+        return None, last_frame
+
+    def _stargazing_detect_rotation_and_wish(self, sg_data: dict) -> tuple[str | None, bool]:
+        """进 Stars 首屏读取 Aries Sighting 楼层反推 Set A~E，并顺带检测 Wish 按钮（Ctrl+S）。"""
+        if not self._stargazing_enter("stars", "Stargazing"):
+            return None, False
+        try:
+            frame = self._grab_checked(0.5)
+            if frame is None:
+                return None, False
+            wish_vis = self._recognizer.stargazing_wish_visible(frame)
+            fl = self._recognizer.read_first_star_sighting_floor(frame)
+            rot = detect_rotation_from_floor("Aries", fl, sg_data) if fl is not None else None
+            if rot is None:
+                # 兜底：从首屏识别到的任意一张卡反推
+                for c in self._recognizer.read_visible_star_cards(frame):
+                    if c.get("sighting_floor") is not None:
+                        rot = detect_rotation_from_floor(c["name"], c["sighting_floor"], sg_data)
+                        if rot:
+                            break
+            return rot, wish_vis
+        finally:
+            self._stargazing_exit()
+
+    def _stargazing_goto_or_follow_star(self, star_name: str, *,
+                                        use_follow: bool = False,
+                                        wish_rotation: str = "",
+                                        target_floor: int | None = None,
+                                        log_prefix: str = "Stargazing") -> bool:
+        """进入 Stars 页：可选先用 Wish(Ctrl+S) 锁列 → 定位目标星 → 点跟随(Ctrl+F)或上箭头去该星楼层。"""
+        if not self._stargazing_enter("stars", log_prefix):
+            return False
+        try:
+            # 1) 若已解锁 Ctrl+S 且指定了目标轮换 Set A~E，先点 Wish 锁定
+            if wish_rotation and wish_rotation in STARGAZING_WISH_ROTATION_POS:
+                frame = self._grab_checked(0.4)
+                if frame is not None and self._recognizer.stargazing_wish_visible(frame):
+                    self._click(*self._scale_point(STARGAZING_WISH_POS), press_ms=140)
+                    if not self._sleep(0.65):
+                        return False
+                    self._click(*self._scale_point(STARGAZING_WISH_ROTATION_POS[wish_rotation]), press_ms=140)
+                    if not self._sleep(0.55):
+                        return False
+                    # 再次点击 Wish 按钮关闭弹窗
+                    self._click(*self._scale_point(STARGAZING_WISH_POS), press_ms=140)
+                    if not self._sleep(0.55):
+                        return False
+                    self._log("%s Ctrl+S 已锁定轮换 Set %s" % (log_prefix, wish_rotation))
+
+            # 2) 滚动定位目标星卡片
+            card, last_frame = self._stargazing_locate_star_card(star_name)
+            if card is None:
+                shot = self._recognizer.save_shot(
+                    last_frame, "Stargazing star card miss", force=True)
+                self._log("%s 未在 Stars 页定位到 %s 卡片%s"
+                          % (log_prefix, star_name, (" ｜ 截图：" + shot) if shot else ""))
+                return False
+
+            # 3) 按技能模式点击跟随（Ctrl+F）或上箭头跳层
+            if use_follow:
+                self._click(*self._scale_point(card["follow_pos"]), press_ms=150)
+                if not self._sleep(0.55):
+                    return False
+                # 同屏顺便点一次上箭头确保当前立即落到该星楼层
+                self._click(*self._scale_point(card["goto_pos"]), press_ms=150)
+                if not self._sleep(0.65):
+                    return False
+                self._log("%s 已开启跟随并前往 %s" % (log_prefix, star_name))
+            else:
+                self._click(*self._scale_point(card["goto_pos"]), press_ms=150)
+                if not self._sleep(0.65):
+                    return False
+                self._log("%s 已通过上箭头前往 %s 当前楼层" % (log_prefix, star_name))
+            return True
+        finally:
+            self._stargazing_exit()
+            # 若通过 Wish 锁定了已知楼层但当前不在该层，顺手关闭主界面 Auto 推层防跑偏
+            if not self._stop_flag.is_set() and not self._round_invalid:
+                self._ensure_auto_floor_off()
+                if target_floor and not use_follow:
+                    # 上箭头一般已自动切层，这里不强行二次切层避免多余点击
+                    pass
+
+    def _stargazing_buy_star_levels(self, star_name: str, max_clicks: int, *,
+                                    log_prefix: str = "Stargazing") -> int:
+        """进入 Stars 页定位目标星卡片，右侧按钮亮红时连续升级（最多 max_clicks 次），返回实际点击次数。"""
+        limit = max(1, int(max_clicks or 1))
+        if not self._stargazing_enter("stars", log_prefix):
+            return 0
+        bought = 0
+        try:
+            card, last_frame = self._stargazing_locate_star_card(star_name)
+            if card is None:
+                shot = self._recognizer.save_shot(
+                    last_frame, "Stargazing star upgrade miss", force=True)
+                self._log("%s 升级 %s 失败：未定位到卡片%s"
+                          % (log_prefix, star_name, (" ｜ 截图：" + shot) if shot else ""))
+                return 0
+            if card["buy_state"] == "green":
+                self._log("%s %s 已满级（Maxed）" % (log_prefix, star_name))
+                return 0
+            if card["buy_state"] != "red":
+                return 0
+
+            buy_pt = self._scale_point(card["buy_pos"])
+            for _ in range(limit):
+                if self._stop_flag.is_set() or self._round_invalid:
+                    break
+                self._click(*buy_pt, press_ms=130)
+                bought += 1
+                if not self._sleep(0.38):
+                    break
+                frame = self._grab_checked(0.3)
+                if frame is None:
+                    break
+                cards_now = self._recognizer.read_visible_star_cards(frame)
+                cur = next((c for c in cards_now if c["name"] == star_name), None)
+                if cur is None or cur["buy_state"] != "red":
+                    break
+            if bought:
+                self._log("%s 已升级 %s 共 %d 级" % (log_prefix, star_name, bought))
+            return bought
+        finally:
+            self._stargazing_exit()
+
+    def _stargazing_buy_upgrades(self, targets: list[tuple[str, int]], *,
+                                 is_super: bool = False,
+                                 log_prefix: str = "Stargazing") -> int:
+        """进入 Upgrades 或 Super Stars 子页，按目标列表滚动定位并点击亮红购买按钮。"""
+        if not targets:
+            return 0
+        tab = "super_stars" if is_super else "upgrades"
+        if not self._stargazing_enter(tab, log_prefix):
+            return 0
+        total_bought = 0
+        down_s, down_e = self._scale_point(STARGAZING_SCROLL_DOWN[0]), self._scale_point(STARGAZING_SCROLL_DOWN[1])
+        up_s, up_e = self._scale_point(STARGAZING_SCROLL_UP[0]), self._scale_point(STARGAZING_SCROLL_UP[1])
+        try:
+            remaining = {nm: max(1, int(cnt)) for nm, cnt in targets}
+            for _scroll in range(14):
+                if not remaining or self._stop_flag.is_set() or self._round_invalid:
+                    break
+                frame = self._grab_checked(0.45)
+                if frame is None:
+                    break
+                cards = self._recognizer.read_visible_upgrade_cards(frame, is_super=is_super)
+                acted_on_screen = False
+                for card in cards:
+                    nm = card["name"]
+                    if nm not in remaining:
+                        continue
+                    if not card["clickable"]:
+                        continue
+                    if not card["buy_ready"]:
+                        remaining.pop(nm, None)
+                        continue
+                    want_n = remaining[nm]
+                    pt = self._scale_point(card["buy_pos"])
+                    bought_here = 0
+                    for _ in range(want_n):
+                        if self._stop_flag.is_set() or self._round_invalid:
+                            break
+                        self._click(*pt, press_ms=130)
+                        bought_here += 1
+                        total_bought += 1
+                        acted_on_screen = True
+                        if not self._sleep(0.38):
+                            break
+                        chk = self._grab_checked(0.3)
+                        if chk is None:
+                            break
+                        now_cards = self._recognizer.read_visible_upgrade_cards(chk, is_super=is_super)
+                        cur = next((c for c in now_cards if c["name"] == nm), None)
+                        if cur is None or not cur["buy_ready"]:
+                            break
+                    remaining.pop(nm, None)
+                    if bought_here:
+                        self._log("%s 已购买 %s 升级 %s ×%d"
+                                  % (log_prefix, "超新星" if is_super else "普通", nm, bought_here))
+                    break
+                if acted_on_screen:
+                    # 买满一项后卡片可能消失重排，重扫当前屏不急着滚
+                    continue
+                if remaining:
+                    # 向下滚一屏继续找；若滑到第 9 屏仍未找到则回滚顶部一次
+                    if _scroll == 8:
+                        for _ in range(4):
+                            self._device.drag(up_s, up_e, duration=0.32)
+                            self._sleep(0.35)
+                    else:
+                        self._device.drag(down_s, down_e, duration=0.38)
+                        if not self._sleep(0.48):
+                            break
+            return total_bought
+        finally:
+            self._stargazing_exit()

@@ -77,8 +77,10 @@ def _entry_key(idx: int, entry: dict) -> str:
 
 
 def _minecart_location(kind: str, name: str) -> tuple[int, int] | None:
-    """把 Ore / Bar / Vein / Star 名称映射到矿车 (tab_idx, row_idx)。"""
+    """把 Ore / Bar / Vein / Star / Super Star 名称映射到矿车 (tab_idx, row_idx)。"""
     k = str(kind or "ore").lower()
+    if k == "super_star" or str(name or "").strip().lower() in ("super star", "super stars"):
+        return MINECART_STAR_TAB_IDX, 0
     if k == "star":
         idx = STAR_INDEX.get(name)
         if idx is None:
@@ -116,8 +118,9 @@ class AutoFarmScriptMixin:
 
     def _run_autofarm_action(self, name, item, last_run, done):
         last_run[name] = time.monotonic()
-        if getattr(self, "_construct_owns_farm_round", False):
-            self._log("AutoFarm 本轮由 Construct 托管刷矿，跳过手动队列")
+        owner = getattr(self, "_farm_owner_this_round", "")
+        if owner and owner != name:
+            self._log("AutoFarm 本轮由 %s 托管刷取，跳过手动队列" % owner)
             return self._finish_action(name, done)
         queue = list(item.get("queue") or [])
         if not queue:
@@ -233,6 +236,12 @@ class AutoFarmScriptMixin:
         target_floor = int(chosen_calc.best_floor)
         target_bomb = str(chosen_calc.recommended_bomb)
 
+        if hasattr(self, "_maybe_switch_contract"):
+            self._maybe_switch_contract(
+                "mining",
+                bool(item.get("switch_contract_before_farm", False)),
+                log_prefix="AutoFarm",
+            )
         changed = self._autofarm_apply_setup(
             target_floor=target_floor,
             target_drones=target_drones,
@@ -241,6 +250,7 @@ class AutoFarmScriptMixin:
             json_fetched_at=float(rec.get("fetched_at", 0.0) or 0.0),
             state=state,
         )
+        self._farm_owner_this_round = name
         if changed:
             self._record_hits(name, 1)
             self._log("AutoFarm 本轮完成：已切换为 %s（第 %d 层 / %s）"

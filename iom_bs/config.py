@@ -43,6 +43,7 @@ TEMPLATE_DIR = os.path.join(BASE_DIR, "templates")
 DATA_DIR = os.path.join(BASE_DIR, "data")
 BEST_FLOOR_DATA_PATH = os.path.join(DATA_DIR, "best_floor_data.json")
 STATUE_COSTS_DATA_PATH = os.path.join(DATA_DIR, "statue_costs.json")
+STARGAZING_DATA_PATH = os.path.join(DATA_DIR, "stargazing_data.json")
 MODELS_DIR = os.path.join(BASE_DIR, "models", "rapidocr")
 LOGS_DIR = os.path.join(BASE_DIR, "logs")
 CARD_SHOT_DIR = os.path.join(LOGS_DIR, "card-shots")
@@ -53,19 +54,23 @@ GAME_JSON_PATH = os.path.join(LOGS_DIR, "game-stats.json")
 AUTOFARM_STATE_PATH = os.path.join(LOGS_DIR, "autofarm-state.json")
 CONSTRUCT_STATE_PATH = os.path.join(LOGS_DIR, "construct-state.json")
 STATUE_CACHE_PATH = os.path.join(LOGS_DIR, "statue-wiki-cache.json")
+STARGAZING_STATE_PATH = os.path.join(LOGS_DIR, "stargazing-state.json")
+STARGAZING_CACHE_PATH = os.path.join(LOGS_DIR, "stargazing-wiki-cache.json")
 
 # ---------------------------------------------------------------- 脚本归属常量
 
 # 子项名称固定，不可改名：有模板的子项模板文件名必须与之一致
-ITEM_NAMES = ["Construct", "AutoFarm", "Card", "Store", "Lootbug", "Founder&Lootfrog", "Bomb",
-              "Obelisk", "Drone", "Event", "Arcanist", "Codes"]
+ITEM_NAMES = ["Construct", "Stargazing", "AutoFarm", "Card", "Store", "Lootbug",
+              "Founder&Lootfrog", "Bomb", "Obelisk", "Drone", "Event", "Arcanist", "Codes"]
 CONSTRUCT_ITEM = "Construct"
+STARGAZING_ITEM = "Stargazing"
 AUTOFARM_ITEM = "AutoFarm"
 EVENT_ITEM = "Event"
 ARCANIST_ITEM = "Arcanist"
 CODES_ITEM = "Codes"
 # 固定分支归属：所有脚本只能在本集合对应的分支内拖动排序（当前版本不再有跨分支脚本）
-MAIN_ONLY_ITEMS = {CONSTRUCT_ITEM, AUTOFARM_ITEM, "Card", "Store", "Lootbug", "Founder&Lootfrog", "Bomb", "Drone"}
+MAIN_ONLY_ITEMS = {CONSTRUCT_ITEM, STARGAZING_ITEM, AUTOFARM_ITEM,
+                   "Card", "Store", "Lootbug", "Founder&Lootfrog", "Bomb", "Drone"}
 GAP_ONLY_ITEMS = {EVENT_ITEM, ARCANIST_ITEM, "Obelisk", CODES_ITEM}
 # Construct 自动建造雕像常量
 STATUE_STAGES = ("normal", "gilded", "platinized")
@@ -77,6 +82,12 @@ STATUE_STAGE_LABELS = {
 CONSTRUCT_WIKI_REFRESH_DEFAULT_HOURS = 24
 CONSTRUCT_WIKI_REFRESH_MIN_HOURS = 1
 CONSTRUCT_WIKI_REFRESH_MAX_HOURS = 168
+# Stargazing 自动观星常量
+STARGAZING_UPGRADE_MODES = ("queue", "cheapest")
+STARGAZING_QUEUE_MAX = 30
+STARGAZING_WIKI_REFRESH_DEFAULT_HOURS = 24
+STARGAZING_WIKI_REFRESH_MIN_HOURS = 1
+STARGAZING_WIKI_REFRESH_MAX_HOURS = 168
 # 游戏 JSON 轮前抓取间隔（分钟，设置页可调）
 GAME_JSON_INTERVAL_MIN = 1
 GAME_JSON_INTERVAL_MAX = 1440
@@ -171,7 +182,8 @@ def default_config() -> dict:
         "window": {"pos": [439, 30], "size": [1340, 0]},
         "loop": {"gap_minutes": 15, "gap_seconds": 0},
         "scripts": {
-            "main_order": ["Construct", "AutoFarm", "Card", "Store", "Lootbug", "Founder&Lootfrog", "Bomb", "Drone"],
+            "main_order": ["Construct", "Stargazing", "AutoFarm", "Card", "Store",
+                           "Lootbug", "Founder&Lootfrog", "Bomb", "Drone"],
             "gap_order": ["Obelisk", "Event", "Arcanist", "Codes"],
             "items": {
                 "Construct": {
@@ -180,6 +192,36 @@ def default_config() -> dict:
                     "target_count": 9,
                     "max_hours": 0.0,
                     "wiki_refresh_hours": CONSTRUCT_WIKI_REFRESH_DEFAULT_HOURS,
+                    "batch_mode_statues": 1,
+                    "switch_contract_on_mode_change": False,
+                },
+                "Stargazing": {
+                    "enabled": False,
+                    "hold_center": False,
+                    "skip_game_speed_debuff": True,
+                    "skip_bomb_slow_debuff": True,
+                    "star_queue": [],
+                    "drones": [],
+                    "auto_bomb": "",
+                    "switch_contract_before_star": False,
+                    "regular_upgrades": {
+                        "enabled": False,
+                        "mode": "queue",
+                        "queue": [],
+                        "cheapest_list": [],
+                        "farm_missing_vein": False,
+                    },
+                    "super_star_upgrades": {
+                        "enabled": False,
+                        "mode": "queue",
+                        "queue": [],
+                        "cheapest_list": [],
+                    },
+                    "black_hole": {
+                        "enabled": False,
+                        "target_level": 1,
+                    },
+                    "wiki_refresh_hours": STARGAZING_WIKI_REFRESH_DEFAULT_HOURS,
                 },
                 "AutoFarm": {
                     "enabled": False,
@@ -187,6 +229,7 @@ def default_config() -> dict:
                     "show_w4_for_w1_w3": False,
                     "vein_morph_chance": 0.0,
                     "vein_golden_chance": 0.0,
+                    "switch_contract_before_farm": False,
                     "drone_presets": {
                         "ore_void": [],
                         "ore_no_void": [],
@@ -375,6 +418,9 @@ def _merge_autofarm(user: dict, base: dict, warnings: list) -> dict:
     out["show_w4_for_w1_w3"] = _take(
         user, "show_w4_for_w1_w3", base["show_w4_for_w1_w3"], warnings,
         "scripts.items.AutoFarm.show_w4_for_w1_w3")
+    out["switch_contract_before_farm"] = _take(
+        user, "switch_contract_before_farm", base["switch_contract_before_farm"],
+        warnings, "scripts.items.AutoFarm.switch_contract_before_farm")
     for pkey in ("vein_morph_chance", "vein_golden_chance"):
         val = user.get(pkey)
         if isinstance(val, (int, float)) and not isinstance(val, bool):
@@ -453,6 +499,127 @@ def _merge_construct(user: dict, base: dict, warnings: list) -> dict:
         )
     elif wrh is not None:
         warnings.append("scripts.items.Construct.wiki_refresh_hours 类型不符，已回退默认值")
+    bms = user.get("batch_mode_statues")
+    if isinstance(bms, int) and not isinstance(bms, bool):
+        out["batch_mode_statues"] = max(1, min(9, bms))
+    elif bms is not None:
+        warnings.append("scripts.items.Construct.batch_mode_statues 类型不符，已回退默认值")
+    out["switch_contract_on_mode_change"] = _take(
+        user, "switch_contract_on_mode_change", base["switch_contract_on_mode_change"],
+        warnings, "scripts.items.Construct.switch_contract_on_mode_change")
+    return out
+
+
+def _clean_upgrade_queue(raw_q) -> list[dict]:
+    if not isinstance(raw_q, list):
+        return []
+    cleaned = []
+    for entry in raw_q[:STARGAZING_QUEUE_MAX]:
+        if not isinstance(entry, dict):
+            continue
+        name = str(entry.get("name") or "").strip()
+        if not name:
+            continue
+        try:
+            lvl = max(1, min(200, int(entry.get("target_level", 1) or 1)))
+        except (TypeError, ValueError):
+            lvl = 1
+        cleaned.append({"name": name, "target_level": lvl})
+    return cleaned
+
+
+def _clean_str_list(raw) -> list[str]:
+    if not isinstance(raw, list):
+        return []
+    out, seen = [], set()
+    for s in raw:
+        if isinstance(s, str) and s.strip() and s not in seen:
+            seen.add(s)
+            out.append(s.strip())
+    return out
+
+
+def _merge_stargazing(user: dict, base: dict, warnings: list) -> dict:
+    out = copy.deepcopy(base)
+    p = "scripts.items.Stargazing"
+    for bkey in ("enabled", "hold_center", "skip_game_speed_debuff",
+                 "skip_bomb_slow_debuff", "switch_contract_before_star"):
+        out[bkey] = _take(user, bkey, base[bkey], warnings, "%s.%s" % (p, bkey))
+    raw_sq = user.get("star_queue")
+    if isinstance(raw_sq, list):
+        cleaned_sq = []
+        for entry in raw_sq[:STARGAZING_QUEUE_MAX]:
+            if not isinstance(entry, dict):
+                continue
+            nm = str(entry.get("name") or "").strip()
+            if not nm:
+                continue
+            mode = str(entry.get("mode") or "amount").lower()
+            if mode not in ("amount", "level"):
+                mode = "amount"
+            t_amt = str(entry.get("target_amount") or "").strip()
+            try:
+                t_lvl = max(1, min(200, int(entry.get("target_level", 1) or 1)))
+            except (TypeError, ValueError):
+                t_lvl = 1
+            cleaned_sq.append({
+                "name": nm,
+                "mode": mode,
+                "target_amount": t_amt,
+                "target_level": t_lvl,
+            })
+        out["star_queue"] = cleaned_sq
+    elif raw_sq is not None:
+        warnings.append("%s.star_queue 类型不符，已回退默认值" % p)
+
+    out["drones"] = _clean_drone_list(user.get("drones"))
+    ab = user.get("auto_bomb")
+    if isinstance(ab, str) and (ab == "" or ab in BOMB_NAMES):
+        out["auto_bomb"] = ab
+    elif ab is not None:
+        warnings.append("%s.auto_bomb 取值未知，已回退默认值" % p)
+
+    for ukey, has_farm_vein in (("regular_upgrades", True), ("super_star_upgrades", False)):
+        raw_u = user.get(ukey)
+        if isinstance(raw_u, dict):
+            dst = out[ukey]
+            dst["enabled"] = _take(raw_u, "enabled", dst["enabled"], warnings,
+                                   "%s.%s.enabled" % (p, ukey))
+            mode = raw_u.get("mode")
+            if isinstance(mode, str) and mode in STARGAZING_UPGRADE_MODES:
+                dst["mode"] = mode
+            elif mode is not None:
+                warnings.append("%s.%s.mode 取值未知，已回退默认值" % (p, ukey))
+            dst["queue"] = _clean_upgrade_queue(raw_u.get("queue"))
+            dst["cheapest_list"] = _clean_str_list(raw_u.get("cheapest_list"))
+            if has_farm_vein:
+                dst["farm_missing_vein"] = _take(
+                    raw_u, "farm_missing_vein", dst["farm_missing_vein"], warnings,
+                    "%s.%s.farm_missing_vein" % (p, ukey))
+        elif raw_u is not None:
+            warnings.append("%s.%s 不是对象，已回退默认值" % (p, ukey))
+
+    raw_bh = user.get("black_hole")
+    if isinstance(raw_bh, dict):
+        bh = out["black_hole"]
+        bh["enabled"] = _take(raw_bh, "enabled", bh["enabled"], warnings,
+                              "%s.black_hole.enabled" % p)
+        tl = raw_bh.get("target_level")
+        if isinstance(tl, int) and not isinstance(tl, bool):
+            bh["target_level"] = max(1, min(30, tl))
+        elif tl is not None:
+            warnings.append("%s.black_hole.target_level 类型不符，已回退默认值" % p)
+    elif raw_bh is not None:
+        warnings.append("%s.black_hole 不是对象，已回退默认值" % p)
+
+    wrh = user.get("wiki_refresh_hours")
+    if isinstance(wrh, int) and not isinstance(wrh, bool):
+        out["wiki_refresh_hours"] = max(
+            STARGAZING_WIKI_REFRESH_MIN_HOURS,
+            min(STARGAZING_WIKI_REFRESH_MAX_HOURS, wrh),
+        )
+    elif wrh is not None:
+        warnings.append("%s.wiki_refresh_hours 类型不符，已回退默认值" % p)
     return out
 
 
@@ -473,6 +640,9 @@ def _merge_items(raw_items, defaults: dict, warnings: list) -> dict:
             continue
         if name == CONSTRUCT_ITEM:
             out[name] = _merge_construct(user, base, warnings)
+            continue
+        if name == STARGAZING_ITEM:
+            out[name] = _merge_stargazing(user, base, warnings)
             continue
         out[name] = base
         for key, default in base.items():

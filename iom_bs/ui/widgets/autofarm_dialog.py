@@ -282,6 +282,10 @@ class AutoFarmParamWidget(QWidget):
         opt_row.addWidget(self._gold_spin)
         lay.addLayout(opt_row)
 
+        self._contract_farm = QCheckBox("刷矿前自动切换为刷矿合约（预留，待合约模块接入后生效）", page)
+        self._contract_farm.setChecked(bool(self._cfg.get("switch_contract_before_farm", False)))
+        lay.addWidget(self._contract_farm)
+
         self._populate_candidates()
         for entry in self._queue:
             self._append_queue_row(entry)
@@ -580,6 +584,7 @@ class AutoFarmParamWidget(QWidget):
             "show_w4_for_w1_w3": bool(self._show_w4.isChecked()),
             "vein_morph_chance": round(float(self._morph_spin.value()) / 100.0, 4),
             "vein_golden_chance": round(float(self._gold_spin.value()) / 100.0, 4),
+            "switch_contract_before_farm": bool(self._contract_farm.isChecked()),
             "drone_presets": {
                 key: box.selected() for key, box in self._preset_boxes.items()
             },

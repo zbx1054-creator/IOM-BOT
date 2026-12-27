@@ -11,8 +11,9 @@ Windows 桌面挂机工具：自动操作手游 *Idle Obelisk Miner*（BlueStack
 
 | 分支 | 脚本 | 说明 |
 |---|---|---|
-| 挂机 | Construct | 自动建造雕像（读共享 Game JSON 进度与 Wiki 成本表；够则自动进 Statues 建造并复核进度 `+1`，缺矿联动刷矿与 BoP 自动 `Craft All`，仅缺钻石/W4 星星时按累计矿物预刷后续雕像直至 `x/9`；⚙ 配置目标阶段/数量/单座耗时上限/刷新 Wiki） |
-| 挂机 | AutoFarm | 自动刷矿 / 矿脉（集成 V3.4.6 离线计算器；⚙ 三页签：刷矿队列含实时预览 / 4 套无人机预设 / 完成后默认归位；每轮右上角矿车读库存） |
+| 挂机 | Construct | 自动建造雕像（读共享 Game JSON 进度与 Wiki 成本表；够则自动进 Statues 建造并复核进度 `+1`，缺矿联动刷矿与 BoP 自动 `Craft All`，W4 缺星联动观星刷星，支持同模式批量预刷与未来合约切换预留；⚙ 配置目标阶段/数量/耗时上限/批量座数） |
+| 挂机 | Stargazing | 自动观星（读共享 Game JSON 星级/技能树与 Wiki 成本/Set A~E 楼层表；⚙ 五页签：刷星星含空档按住屏幕中心 +25% 效率、无技能 01/31 分重跟、`Ctrl+F` 避减速层、`Ctrl+S` Wish 锁层、边刷边升 / 无人机与 Auto-Bomb / 普通升级含可选缺矿脉联动 / 超新星升级 / 黑洞预留与互斥） |
+| 挂机 | AutoFarm | 自动刷矿 / 矿脉（集成 V3.4.6 离线计算器；⚙ 三页签：刷矿队列含实时预览与合约切换预留 / 4 套无人机预设 / 完成后默认归位；每轮右上角矿车读库存） |
 | 挂机 | Card | 抽卡牌（OCR 提示框文字；无参数） |
 | 挂机 | Store | 商店免费礼包领取（绿色填充达标自动点 Freebie Claim） |
 | 挂机 | Lootbug | 清理 Lootbug（⚙ 漂移阈值，按 Lootbug 计数） |
@@ -37,17 +38,17 @@ Windows 桌面挂机工具：自动操作手游 *Idle Obelisk Miner*（BlueStack
   IOM-BOT.exe、_internal\        打包产物（不入库，PyInstaller 生成）
   LICENSE、config.json
   README.md、使用说明.md、AGENTS.md
-  iom_bs\                        源码包（__main__、config、contracts、logbus、device、vision、ocr、card_text、codes、game_json、best_floor、statues、app）
+  iom_bs\                        源码包（__main__、config、contracts、logbus、device、vision、ocr、card_text、codes、game_json、best_floor、statues、stargazing、app）
     assets\                      app.ico（窗口/托盘图标）、chevron_down.svg（下拉框箭头）
     engine\                      scheduler（Engine 调度线程）、state、recovery、recognizers\、scripts\
     ui\                          theme、main_window、tray、log_model、pages\、widgets\
-  data\                          外置计算器与雕像成本基线数据（best_floor_data.json、statue_costs.json，不打包进 EXE）
+  data\                          外置计算器与 Wiki 基线数据（best_floor_data.json、statue_costs.json、stargazing_data.json，不打包进 EXE）
   models\rapidocr\               OCR 外置模型（不打包进 EXE）
   templates\                     模板与子目录（digits / essence / event / LootbugCounterDigits）
   tools\pack_entry.py            打包入口（PyInstaller 用；源码运行用 python -m iom_bs）
   tools\旧残留盘点.py             只读残留盘点
   docs\                          技术说明、使用说明不在 docs（在根目录）；docs 下为 UI元素表（主表+分表）、截图与界面参考
-  logs\                          运行期生成（run-YYYYMMDD.log、card-shots、config-backup、freeze-dump、crash.log、codes-state.json、game-stats.json、autofarm-state.json、construct-state.json、statue-wiki-cache.json）
+  logs\                          运行期生成（run-YYYYMMDD.log、card-shots、config-backup、freeze-dump、crash.log、codes-state.json、game-stats.json、autofarm-state.json、construct-state.json、statue-wiki-cache.json、stargazing-state.json、stargazing-wiki-cache.json）
 ```
 
 ## 运行与打包

@@ -36,7 +36,7 @@ from .scripts import (
     ArcanistScriptMixin, AutoFarmScriptMixin, BombScriptMixin, CardScriptMixin,
     CodesScriptMixin, ConstructScriptMixin, DroneScriptMixin, EventScriptMixin,
     FounderLootfrogScriptMixin, GameActionsMixin, LootbugScriptMixin,
-    ObeliskScriptMixin, SequenceScriptMixin, StoreScriptMixin,
+    ObeliskScriptMixin, SequenceScriptMixin, StargazingScriptMixin, StoreScriptMixin,
 )
 from .scripts.event import (
     EVENT_GIFT_CHECK_INTERVAL, GapReason, event_mode, gift_rest_minutes,
@@ -75,6 +75,7 @@ class Engine(
     ArcanistScriptMixin,
     CodesScriptMixin,
     ConstructScriptMixin,
+    StargazingScriptMixin,
     AutoFarmScriptMixin,
     GameActionsMixin,
     BombScriptMixin,
@@ -122,8 +123,13 @@ class Engine(
         self._codes_ready_at = 0.0
         # 游戏 JSON 轮前导出闸门时间；启动时从 logs\game-stats.json 恢复，重启续期
         self._game_json_ready_at = 0.0
-        # 本轮是否由 Construct 托管刷矿（True 时同轮 AutoFarm 自动跳过手动队列）
-        self._construct_owns_farm_round = False
+        # 本轮楼层/无人机/炸弹控制权归属（按 main_order 拖动顺序先到先得："" / Construct / Stargazing / AutoFarm）
+        self._farm_owner_this_round = ""
+        # 观星空档辅助态（按住屏幕中心 + 无 Ctrl+F 时 01/31 分自动重跟）
+        self._stargazing_hold_center_active = False
+        self._stargazing_active_star = ""
+        self._stargazing_needs_rotation_follow = False
+        self._stargazing_last_followed_slot = ""
         # gift 模式拾取成功后的沉寂截止时间；每次开始运行（新 Engine）清零
         self._gift_ready_at = 0.0
         self._cur_name = None
@@ -510,7 +516,7 @@ class Engine(
         action = str(item.get("action", "")).lower()
         if action in ("grid_click", "bomb_grid", "event_farm",
                       "clear_card_popups", "essence_balance", "codes_redeem",
-                      "auto_farm", "construct_statue"):
+                      "auto_farm", "construct_statue", "stargazing"):
             return True
         return (templates.get(item.get("trigger") or name) is not None
                 or bool(item.get("trigger_pos")))
@@ -770,6 +776,8 @@ class Engine(
                 next_alive = time.monotonic() + alive_every
                 if not self._recovery.watch_game_alive():
                     return False
+            if self._stargazing_gap_tick(remain):
+                continue
             time.sleep(min(0.2, remain))
         return False
 
@@ -847,10 +855,12 @@ class Engine(
         return bool(cands)
 
     def _gap_short_wait(self, deadline, pause_base):
-        """没有 Event 时短切片等待其他脚本冷却或下一次检查。"""
+        """没有 Event 时短切片等待其他脚本冷却或下一次检查（空闲时响应观星 01/31 重跟与长按中心）。"""
         self._set_current(None, None)
-        return self._gap_wait(min(0.5, max(
-            0.05, self._gap_remaining(deadline, pause_base))))
+        remain = self._gap_remaining(deadline, pause_base)
+        if remain > 3.0 and self._stargazing_gap_tick(remain):
+            return not self._stop_flag.is_set() and not self._round_invalid
+        return self._gap_wait(min(0.5, max(0.05, remain)))
 
     def _finish_gap_cycle(self, event_ran, event_total):
         self._set_current(None, None)
@@ -1104,7 +1114,9 @@ class Engine(
         """一轮真正开始：重置轮起点，并清掉上一轮和空档的冻结计数。"""
         state.round_started = time.monotonic()
         self._recovery.reset_freeze()
-        self._construct_owns_farm_round = False
+        self._farm_owner_this_round = ""
+        self._stargazing_hold_center_active = False
+        self._stargazing_needs_rotation_follow = False
         self._cur_name = None
         self._clear_gap(phase="main", last_error="",
                         rounds_completed=state.rounds,
@@ -1342,7 +1354,8 @@ class Engine(
         trigger_pos = item.get("trigger_pos")
         if (action not in ("grid_click", "bomb_grid", "event_farm",
                            "clear_card_popups", "essence_balance",
-                           "codes_redeem", "auto_farm", "construct_statue")
+                           "codes_redeem", "auto_farm", "construct_statue",
+                           "stargazing")
                 and trigger is None and not trigger_pos):
             return None, {"status": "not_ready", "attempted": False}
 
@@ -1377,6 +1390,8 @@ class Engine(
         if action == "construct_statue":
             return self._run_construct_action(name, item, last_run, done,
                                               frame=frame)
+        if action == "stargazing":
+            return self._run_stargazing_action(name, item, last_run, done)
         return None
 
     def _locate_action_target(self, name, item, frame, trigger_pos, threshold):

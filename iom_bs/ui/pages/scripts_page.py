@@ -25,6 +25,7 @@ _SIDE_MIN_W = 900
 
 DESCRIPTIONS = {
     "Construct": "自动建造雕像",
+    "Stargazing": "自动观星 / 星星升级",
     "AutoFarm": "自动刷矿 / 矿脉",
     "Card": "抽卡牌",
     "Store": "免费礼包领取",
@@ -147,6 +148,7 @@ class ScriptsPage(QWidget):
         side_lay.addWidget(self._build_run_card())
         side_lay.addWidget(self._build_recent_card())
         side_lay.addWidget(self._build_template_card())
+        side_lay.addWidget(self._build_guide_card())
         side_lay.addStretch(1)
         outer.addWidget(self._side)
 
@@ -233,6 +235,19 @@ class ScriptsPage(QWidget):
         self._template_missing.setObjectName("Faint")
         self._template_missing.setWordWrap(True)
         card.add(self._template_missing)
+        return card
+
+    def _build_guide_card(self) -> Card:
+        card = Card("优先级与协同说明", self, icon="\uE946", shadow=True)
+        lbl = QLabel(
+            "• 雕像 / 观星 / 刷矿的控制权按左侧拖动顺序先到先得。\n"
+            "• 开启雕像且缺 W4 星星时，自动调用观星刷星。\n"
+            "• 开启黑洞模式时，自动暂停雕像与星星升级。",
+            self,
+        )
+        lbl.setObjectName("Faint")
+        lbl.setWordWrap(True)
+        card.add(lbl)
         return card
 
     # ------------------------------------------------------------ 行构建与刷新

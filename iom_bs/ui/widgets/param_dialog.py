@@ -13,9 +13,10 @@ from ...config import BOMB_NAMES, EVENT_MODE_LABELS, EVENT_MODES
 from ..theme import THEME
 from .autofarm_dialog import AutoFarmParamWidget
 from .construct_dialog import ConstructParamWidget
+from .stargazing_dialog import StargazingParamWidget
 
 # 带 ⚙ 参数窗的脚本（Store 的 min_fill 仅在 config.json 里改）
-PARAM_SCRIPTS = ("Construct", "AutoFarm", "Bomb", "Drone", "Obelisk", "Lootbug", "Event", "Codes")
+PARAM_SCRIPTS = ("Construct", "Stargazing", "AutoFarm", "Bomb", "Drone", "Obelisk", "Lootbug", "Event", "Codes")
 BOMB_QUEUE_MAX = 30
 INTERVAL_MIN_SECONDS = 5
 
@@ -435,9 +436,15 @@ class ScriptParamDialog(_BaseDialog):
 
     def _build_construct(self):
         self.setMinimumWidth(580)
-        self.resize(620, 560)
+        self.resize(620, 620)
         self._construct_editor = ConstructParamWidget(self._item, self)
         self._root.addWidget(self._construct_editor, 1)
+
+    def _build_stargazing(self):
+        self.setMinimumWidth(900)
+        self.resize(960, 680)
+        self._stargazing_editor = StargazingParamWidget(self._item, self)
+        self._root.addWidget(self._stargazing_editor, 1)
 
     # ---- 写回
 
@@ -458,3 +465,5 @@ class ScriptParamDialog(_BaseDialog):
             self._item.update(self._autofarm_editor.to_config_updates())
         if hasattr(self, "_construct_editor"):
             self._item.update(self._construct_editor.to_config_updates())
+        if hasattr(self, "_stargazing_editor"):
+            self._item.update(self._stargazing_editor.to_config_updates())

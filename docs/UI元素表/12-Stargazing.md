@@ -58,7 +58,7 @@
 | 22 | Corvus | 未解锁（Wiki/解包图标） | `ui-shots/star-icons/22_Corvus.png` |
 | 23 | Hydra | 未解锁（Wiki/解包图标） | `ui-shots/star-icons/23_Hydra.png` |
 
-**定位 / 跟踪方法**：在 Stars 页按上表固定顺序向下滚动，用卡片上方黄字名称 + 右上角图标共同确认目标卡，再点击该卡片左下角跟随按钮（布局见上方第 3 项，按钮随卡片滚动）。
+**定位 / 跟踪方法**：在 Stars 页按上表固定顺序向下滚动，用卡片上方黄字名称 OCR 定位 `y_title` 后，相对偏移为：上箭头 `(164, y_title+112)`、左下跟随 `(164, y_title+320)`、右侧升级/Maxed 按钮 `(820, y_title+354)`；首卡 `Aries` 的 `Sighting: Floor N` 区 `(220,645,410,745)` 可零滚动反推本轮 Set A~E 全部 23 颗星楼层。
 
 ## Wish 弹窗
 

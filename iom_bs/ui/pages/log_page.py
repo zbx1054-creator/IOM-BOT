@@ -49,7 +49,8 @@ def is_prompt_shot_name(filename: str) -> bool:
     rest = SHOT_STAMP_PREFIX_RE.sub("", os.path.basename(filename or ""), count=1)
     low = rest.lower()
     return not low.startswith(("drone_", "drone ", "eventgift", "lootbug",
-                               "arcanist", "codes", "autofarm", "gamejson", "construct"))
+                               "arcanist", "codes", "autofarm", "gamejson",
+                               "construct", "stargazing"))
 
 
 def scan_latest_shot(root: str):

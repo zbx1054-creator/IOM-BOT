@@ -16,12 +16,14 @@ import cv2
 import numpy as np
 
 from .config import (
-    ARCANIST_ITEM, AUTOFARM_ITEM, CODES_ITEM, CONSTRUCT_ITEM, ITEM_NAMES, TEMPLATE_DIR,
+    ARCANIST_ITEM, AUTOFARM_ITEM, CODES_ITEM, CONSTRUCT_ITEM, ITEM_NAMES,
+    STARGAZING_ITEM, TEMPLATE_DIR,
 )
 
 # 数字/计数/活动 UI 常量
-NO_TEMPLATE_ITEMS = {CONSTRUCT_ITEM, AUTOFARM_ITEM, "Card", "Store", "Lootbug", "Founder&Lootfrog", "Bomb",
-                     "Obelisk", "Event", "Arcanist", CODES_ITEM}
+NO_TEMPLATE_ITEMS = {CONSTRUCT_ITEM, STARGAZING_ITEM, AUTOFARM_ITEM, "Card", "Store",
+                     "Lootbug", "Founder&Lootfrog", "Bomb", "Obelisk", "Event",
+                     "Arcanist", CODES_ITEM}
 SUPPORTED_EXT = (".png", ".jpg", ".jpeg", ".bmp")
 
 # ---------------------------------------------------------------- 固定几何（v1 config.items 同形）
@@ -135,6 +137,7 @@ def _fixed_geometry():
         CODES_ITEM: {"action": "codes_redeem", "cooldown": 0.0},
         AUTOFARM_ITEM: {"action": "auto_farm", "cooldown": 0.0},
         CONSTRUCT_ITEM: {"action": "construct_statue", "cooldown": 0.0},
+        STARGAZING_ITEM: {"action": "stargazing", "cooldown": 0.0},
     }
 
 
@@ -184,6 +187,7 @@ def build_geometry(cfg):
     items[AUTOFARM_ITEM]["show_w4_for_w1_w3"] = bool(af.get("show_w4_for_w1_w3", False))
     items[AUTOFARM_ITEM]["vein_morph_chance"] = float(af.get("vein_morph_chance", 0.0) or 0.0)
     items[AUTOFARM_ITEM]["vein_golden_chance"] = float(af.get("vein_golden_chance", 0.0) or 0.0)
+    items[AUTOFARM_ITEM]["switch_contract_before_farm"] = bool(af.get("switch_contract_before_farm", False))
     items[AUTOFARM_ITEM]["drone_presets"] = copy.deepcopy(af.get("drone_presets") or {})
     items[AUTOFARM_ITEM]["finish_default"] = copy.deepcopy(af.get("finish_default") or {})
     con = scripts.get(CONSTRUCT_ITEM) or {}
@@ -191,6 +195,20 @@ def build_geometry(cfg):
     items[CONSTRUCT_ITEM]["target_count"] = max(1, min(9, int(con.get("target_count", 9) or 9)))
     items[CONSTRUCT_ITEM]["max_hours"] = max(0.0, float(con.get("max_hours", 0.0) or 0.0))
     items[CONSTRUCT_ITEM]["wiki_refresh_hours"] = int(con.get("wiki_refresh_hours", 24) or 24)
+    items[CONSTRUCT_ITEM]["batch_mode_statues"] = max(1, min(9, int(con.get("batch_mode_statues", 1) or 1)))
+    items[CONSTRUCT_ITEM]["switch_contract_on_mode_change"] = bool(con.get("switch_contract_on_mode_change", False))
+    sg = scripts.get(STARGAZING_ITEM) or {}
+    items[STARGAZING_ITEM]["hold_center"] = bool(sg.get("hold_center", False))
+    items[STARGAZING_ITEM]["skip_game_speed_debuff"] = bool(sg.get("skip_game_speed_debuff", True))
+    items[STARGAZING_ITEM]["skip_bomb_slow_debuff"] = bool(sg.get("skip_bomb_slow_debuff", True))
+    items[STARGAZING_ITEM]["star_queue"] = copy.deepcopy(sg.get("star_queue") or [])
+    items[STARGAZING_ITEM]["drones"] = list(sg.get("drones") or [])
+    items[STARGAZING_ITEM]["auto_bomb"] = str(sg.get("auto_bomb") or "")
+    items[STARGAZING_ITEM]["switch_contract_before_star"] = bool(sg.get("switch_contract_before_star", False))
+    items[STARGAZING_ITEM]["regular_upgrades"] = copy.deepcopy(sg.get("regular_upgrades") or {})
+    items[STARGAZING_ITEM]["super_star_upgrades"] = copy.deepcopy(sg.get("super_star_upgrades") or {})
+    items[STARGAZING_ITEM]["black_hole"] = copy.deepcopy(sg.get("black_hole") or {})
+    items[STARGAZING_ITEM]["wiki_refresh_hours"] = int(sg.get("wiki_refresh_hours", 24) or 24)
     return {"items": items}
 
 
@@ -838,6 +856,56 @@ CONSTRUCT_STATUES_POS = (540, 1673)
 STATUE_ACTION_POS = (850, 1437)
 STATUE_ACTION_BOX = (750, 1378, 950, 1496)     # 暗红不可点 0.000 / 亮红可点 >= 0.30
 STATUE_ACTION_RED_MIN = 0.30
+
+# Stargazing 观星页（基准 1080×1920，见 docs/UI元素表/12-Stargazing.md 与截图 49~54 实测）
+STARGAZING_MENU_POS = (539, 1816)
+STARGAZING_ENTRY_POS = (800, 657)
+STARGAZING_TAB_POS = {
+    "stars": (240, 1673),
+    "upgrades": (440, 1673),
+    "super_stars": (640, 1673),
+    "black_hole": (840, 1673),
+}
+STARGAZING_WISH_POS = (124, 313)
+STARGAZING_WISH_BOX = (78, 274, 170, 352)      # 红底望远镜 Wish 按钮（解锁 Ctrl+S 时可见）
+STARGAZING_WISH_RED_MIN = 0.15
+STARGAZING_WISH_ROTATION_POS = {
+    "A": (478, 507),
+    "B": (578, 507),
+    "C": (678, 507),
+    "D": (778, 507),
+    "E": (878, 507),
+}
+# Stars 子页卡片相对几何（以卡片顶部标题黄字中心 y_title 为基准）
+STAR_CARD_GOTO_X = 164
+STAR_CARD_GOTO_DY = 112                        # 左上角上箭头：去往该星当前层
+STAR_CARD_FOLLOW_X = 164
+STAR_CARD_FOLLOW_DY = 320                      # 左下角跟随按钮（Ctrl+F）
+STAR_CARD_BUY_X = 820
+STAR_CARD_BUY_DY = 354                         # 右侧升级/Maxed 按钮中心
+STAR_CARD_BUY_HALF_W = 76
+STAR_CARD_BUY_HALF_H = 38
+STAR_FIRST_SIGHTING_BOX = (220, 645, 410, 745) # 首卡 Aries Sighting: Floor N 零滚动读取区
+# Upgrades / Super Stars 子页卡片右侧购买按钮相对偏移
+STAR_UPG_BUY_X = 820
+STAR_UPG_BUY_DY = 152
+STAR_UPG_BUY_HALF_W = 76
+STAR_UPG_BUY_HALF_H = 56
+STAR_SUPER_BUY_X = 876
+STAR_SUPER_BUY_DY = 55
+STAR_SUPER_BUY_HALF_W = 76
+STAR_SUPER_BUY_HALF_H = 38
+STAR_BUY_RED_MIN = 0.25
+STAR_BUY_GREEN_MIN = 0.25
+# 列表滚动参数（避开底部子页栏与顶部标题栏）
+STARGAZING_SCROLL_DOWN = ((540, 1360), (540, 620))
+STARGAZING_SCROLL_UP = ((540, 620), (540, 1360))
+# 主界面屏幕中心长按（+25% 刷星效率，10 秒分段）
+STARGAZING_HOLD_CENTER_POS = (540, 960)
+STARGAZING_HOLD_SEGMENT_SECONDS = 10.0
+# Black Hole（预留）Feed 按钮坐标
+STARGAZING_BLACK_HOLE_FEED_POS = (860, 1505)
+STARGAZING_BLACK_HOLE_FEED_BOX = (780, 1457, 941, 1553)
 
 # Drone Suits 子页（见 docs/UI元素表/02-Drone.md 02.1）
 DRONE_MENU_POS = (539, 1816)

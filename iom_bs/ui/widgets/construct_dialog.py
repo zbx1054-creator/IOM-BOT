@@ -8,7 +8,7 @@ import time
 
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (
-    QComboBox, QDoubleSpinBox, QFrame, QHBoxLayout, QLabel, QPushButton,
+    QCheckBox, QComboBox, QDoubleSpinBox, QFrame, QHBoxLayout, QLabel, QPushButton,
     QSpinBox, QVBoxLayout, QWidget,
 )
 
@@ -106,6 +106,20 @@ class ConstructParamWidget(QWidget):
         )
         row_wiki_h.addWidget(self._wiki_hours)
         fl.addLayout(row_wiki_h)
+
+        row_batch = QHBoxLayout()
+        row_batch.addWidget(QLabel("同模式批量预刷雕像数（减少挖矿↔观星/合约切换）", form_card))
+        row_batch.addStretch(1)
+        self._batch_n = QSpinBox(form_card)
+        self._batch_n.setRange(1, 9)
+        self._batch_n.setSuffix(" 座（1=逐座）")
+        self._batch_n.setValue(max(1, min(9, int(self._item.get("batch_mode_statues", 1) or 1))))
+        row_batch.addWidget(self._batch_n)
+        fl.addLayout(row_batch)
+
+        self._contract_mode = QCheckBox("挖矿 / 观星模式切换前自动更换合约（预留，待合约模块接入）", form_card)
+        self._contract_mode.setChecked(bool(self._item.get("switch_contract_on_mode_change", False)))
+        fl.addWidget(self._contract_mode)
 
         root.addWidget(form_card)
 
@@ -248,4 +262,6 @@ class ConstructParamWidget(QWidget):
             "target_count": int(self._count.value()),
             "max_hours": round(float(self._max_hours.value()), 2),
             "wiki_refresh_hours": int(self._wiki_hours.value()),
+            "batch_mode_statues": int(self._batch_n.value()),
+            "switch_contract_on_mode_change": bool(self._contract_mode.isChecked()),
         }

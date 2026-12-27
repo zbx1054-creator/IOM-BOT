@@ -30,6 +30,7 @@ def _empty_construct_state() -> dict:
         "pending_gems": 0,
         "pending_star": "",
         "active_mode": "",
+        "batch_mode": "",             # "mining" | "stargazing" | ""（同模式批量预刷记忆）
         "default_applied": False,
         "last_wiki_attempt_at": 0.0,
     }
@@ -52,6 +53,7 @@ def _load_construct_state(path: str | None = None) -> dict:
         "pending_gems": int(raw.get("pending_gems", 0) or 0),
         "pending_star": str(raw.get("pending_star") or ""),
         "active_mode": str(raw.get("active_mode") or ""),
+        "batch_mode": str(raw.get("batch_mode") or ""),
         "default_applied": bool(raw.get("default_applied", False)),
         "last_wiki_attempt_at": float(raw.get("last_wiki_attempt_at", 0.0) or 0.0),
     }
@@ -198,7 +200,7 @@ class ConstructScriptMixin:
 
         _, changed = self._autofarm_apply_target(
             calc_kind, target_name, stats, af_item, json_fetched_at, calc=calc)
-        self._construct_owns_farm_round = True
+        self._farm_owner_this_round = CONSTRUCT_ITEM
         if changed:
             self._log("Construct 已联动切至第 %d 层（%s）刷取 %s"
                       % (int(calc.best_floor), calc.recommended_bomb, target_name))
@@ -207,9 +209,25 @@ class ConstructScriptMixin:
                       % (int(calc.best_floor), target_name))
         return "farming"
 
+    def _construct_switch_mode_hook(self, new_mode: str, state: dict, item: dict):
+        """在挖矿与观星模式切换前触发合约切换预留钩子。"""
+        prev = str(state.get("batch_mode") or "")
+        if prev != new_mode:
+            state["batch_mode"] = new_mode
+            if hasattr(self, "_maybe_switch_contract"):
+                self._maybe_switch_contract(
+                    new_mode,
+                    bool(item.get("switch_contract_on_mode_change", False)),
+                    log_prefix="Construct",
+                )
+
     def _run_construct_action(self, name, item, last_run, done, frame=None):
         last_run[name] = time.monotonic()
-        self._construct_owns_farm_round = False
+
+        # 黑洞模式互斥：若 Stargazing 已开启黑洞模式，雕像自动让位
+        if hasattr(self, "_is_black_hole_active") and self._is_black_hole_active():
+            self._log("Construct 检测到已开启黑洞模式，本轮自动让位跳过")
+            return self._finish_action(name, done)
 
         state = _load_construct_state()
         refresh_hours = int(item.get("wiki_refresh_hours", 24) or 24)
@@ -228,6 +246,7 @@ class ConstructScriptMixin:
         target_stage = str(item.get("target_stage") or "normal")
         target_count = max(1, min(9, int(item.get("target_count", 9) or 9)))
         max_hours = max(0.0, float(item.get("max_hours", 0.0) or 0.0))
+        batch_n = max(1, min(9, int(item.get("batch_mode_statues", 1) or 1)))
         af_item = self._item_cfg(AUTOFARM_ITEM)
         show_w4 = bool((af_item or {}).get("show_w4_for_w1_w3", False))
         morph_c = float((af_item or {}).get("vein_morph_chance", 0.0) or 0.0)
@@ -335,7 +354,75 @@ class ConstructScriptMixin:
                 self._log("Construct %s 建造确认成功（进度已 +1）" % step0.label)
                 continue
 
-            # 4) 分支 B：当前雕像缺 Bar 或 Vein → 检查耗时熔断并联动刷矿
+            # 4) 若本轮楼层控制权已被排在前面的脚本占用，跳过刷矿/刷星切换（仍保留上面资源已齐直接建造的能力）
+            owner = getattr(self, "_farm_owner_this_round", "")
+            if owner and owner != CONSTRUCT_ITEM:
+                self._log("Construct %s 尚缺资源，且本轮楼层控制权已由 %s 占用，本轮跳过切层"
+                          % (step0.label, owner))
+                return self._finish_action(name, done)
+
+            # 4a) 同模式批量预刷：若启用了 batch_mode_statues > 1，在切挖矿↔观星模式前先把连续 N 座雕像的当前同类资源刷齐
+            cur_batch_mode = str(state.get("batch_mode") or "")
+            if batch_n > 1 and len(steps) > 1 and cur_batch_mode in ("mining", "stargazing"):
+                batch_steps = steps[:batch_n]
+                extra_reqs = [
+                    r for r in _step_minecart_requests(
+                        batch_steps[1:], include_raw_ore=True, include_stars=True)
+                    if (r[0], r[1]) not in holdings
+                ]
+                if extra_reqs:
+                    extra_h, extra_err = self._read_minecart_batch(extra_reqs, log_prefix="Construct")
+                    if not extra_err:
+                        holdings.update(extra_h)
+                if cur_batch_mode == "mining" and not missing_bars and not missing_veins and missing_stars:
+                    # 仍在挖矿模式且当前座只差星星：先把连续 batch_n 座的累计矿物刷齐，再切观星
+                    cum_b, cum_v = accumulate_minerals(batch_steps)
+                    miss_bb = {
+                        nm: amt - float(holdings[("bar", nm)])
+                        for nm, amt in cum_b.items()
+                        if holdings.get(("bar", nm)) is not None and float(holdings[("bar", nm)]) < amt
+                    }
+                    miss_bv = {
+                        nm: amt - float(holdings[("vein", nm)])
+                        for nm, amt in cum_v.items()
+                        if holdings.get(("vein", nm)) is not None and float(holdings[("vein", nm)]) < amt
+                    }
+                    if miss_bb or miss_bv:
+                        tag = "批量挖矿(未来%d座累计)" % len(batch_steps)
+                        for nm, delta in miss_bb.items():
+                            acted = self._construct_farm_one_mineral(
+                                "bar", nm, delta, holdings, stats, af_item, json_fetched_at, tag)
+                            if acted != "skipped":
+                                _save_construct_state(state)
+                                return self._finish_action(name, done)
+                        for nm, delta in miss_bv.items():
+                            acted = self._construct_farm_one_mineral(
+                                "vein", nm, delta, holdings, stats, af_item, json_fetched_at, tag)
+                            if acted != "skipped":
+                                _save_construct_state(state)
+                                return self._finish_action(name, done)
+                elif cur_batch_mode == "stargazing" and not missing_stars and (missing_bars or missing_veins):
+                    # 仍在观星模式且当前座只差矿物：先把连续 batch_n 座涉及的累计星星刷齐，再切挖矿
+                    cum_stars: dict[str, float] = {}
+                    for st_item in batch_steps:
+                        for snm, samt, _ in st_item.stars:
+                            cum_stars[snm] = cum_stars.get(snm, 0.0) + samt
+                    miss_bs = {
+                        snm: samt - float(holdings[("star", snm)])
+                        for snm, samt in cum_stars.items()
+                        if holdings.get(("star", snm)) is not None and float(holdings[("star", snm)]) < samt
+                    }
+                    if miss_bs and hasattr(self, "_stargazing_farm_single_star"):
+                        first_star = next(iter(miss_bs.keys()))
+                        self._log("Construct 批量观星模式：先补足未来 %d 座雕像累计 %s 缺口 %s 再切挖矿"
+                                  % (len(batch_steps), first_star, format_game_number(miss_bs[first_star])))
+                        if self._stargazing_farm_single_star(
+                                first_star, stats, json_fetched_at,
+                                owner_name=CONSTRUCT_ITEM, log_prefix="Construct"):
+                            _save_construct_state(state)
+                            return self._finish_action(name, done)
+
+            # 4b) 分支 B：当前雕像缺 Bar 或 Vein → 检查耗时熔断并联动刷矿
             if missing_bars or missing_veins:
                 est_h, est_warns = estimate_missing_hours(
                     stats, missing_bars, missing_veins,
@@ -349,6 +436,7 @@ class ConstructScriptMixin:
                 if est_warns:
                     self._log("Construct 耗时估算提示：%s" % "；".join(est_warns[:2]))
 
+                self._construct_switch_mode_hook("mining", state, item)
                 # 优先刷第一个缺失 Bar，其次第一个缺失 Vein
                 acted = "skipped"
                 for nm, delta in missing_bars.items():
@@ -370,7 +458,22 @@ class ConstructScriptMixin:
                     continue
                 return self._finish_action(name, done)
 
-            # 5) 分支 C：Bar/Vein 已齐，仅缺 Gems 和/或 W4 Star → 记忆需求并按累计需求预刷后续雕像
+            # 4c) 分支 B2：W4 雕像 Bar/Vein 已齐，缺星星（Star）→ 直接联动观星模块刷星！
+            if missing_stars and hasattr(self, "_stargazing_farm_single_star"):
+                first_star, star_delta = next(iter(missing_stars.items()))
+                self._construct_switch_mode_hook("stargazing", state, item)
+                self._log("Construct %s 缺失 W4 星星 %s %s，联动观星模块自动刷取"
+                          % (step0.label, first_star, format_game_number(star_delta)))
+                if self._stargazing_farm_single_star(
+                        first_star, stats, json_fetched_at,
+                        owner_name=CONSTRUCT_ITEM, log_prefix="Construct"):
+                    state["active_mode"] = "farm_star"
+                    state["pending_star"] = first_star
+                    state["default_applied"] = False
+                    _save_construct_state(state)
+                    return self._finish_action(name, done)
+
+            # 5) 分支 C：Bar/Vein/Star 已齐，仅缺 Gems（或无法联动刷星）→ 记忆需求并按累计需求预刷后续雕像
             short_parts = []
             if gems_short:
                 short_parts.append("钻石 %s/%d" % (format_game_number(cur_gems), step0.gems))
@@ -456,7 +559,8 @@ class ConstructScriptMixin:
 
             if not prefarm_started:
                 # 全部目标步的累计矿物都已预刷完毕，仍在等钻石/星星 → 释放刷矿权
-                self._construct_owns_farm_round = False
+                if getattr(self, "_farm_owner_this_round", "") == CONSTRUCT_ITEM:
+                    self._farm_owner_this_round = ""
                 state["active_mode"] = "wait_gems_idle"
                 if not self._autofarm_has_manual_queue(af_item) and not state.get("default_applied"):
                     self._autofarm_apply_finish_default(

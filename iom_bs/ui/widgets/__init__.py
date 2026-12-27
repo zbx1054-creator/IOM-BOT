@@ -15,6 +15,7 @@ from ..theme import THEME
 # 脚本徽标底色 / 字色（首字母方形徽标）
 SCRIPT_BADGE_COLORS = {
     "Construct": ("#FBE8DA", "#B85C19"),
+    "Stargazing": ("#E8ECFF", "#3B5BDB"),
     "AutoFarm": ("#E3F5E9", "#1E7E4C"),
     "Card": ("#EFE7FB", "#7A52C7"),
     "Store": ("#FFE9D2", "#C77A16"),

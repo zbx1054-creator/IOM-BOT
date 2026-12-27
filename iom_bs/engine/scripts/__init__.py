@@ -13,6 +13,7 @@ from .founder_lootfrog import FounderLootfrogScriptMixin
 from .game_actions import GameActionsMixin
 from .lootbug import LootbugScriptMixin
 from .obelisk import ObeliskScriptMixin
+from .stargazing import StargazingScriptMixin
 from .store import StoreScriptMixin
 
 __all__ = [
@@ -29,5 +30,6 @@ __all__ = [
     "LootbugScriptMixin",
     "ObeliskScriptMixin",
     "SequenceScriptMixin",
+    "StargazingScriptMixin",
     "StoreScriptMixin",
 ]

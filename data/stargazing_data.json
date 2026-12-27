@@ -1,0 +1,2162 @@
+{
+  "schema_version": 1,
+  "source": "shminer.miraheze.org/wiki/Stargazing",
+  "fetched_at": 0.0,
+  "stars": [
+    {
+      "wiki_name": "Aries",
+      "max_level": 28,
+      "scaling": 1.25,
+      "mode": "exponential",
+      "base_cost": 150.0,
+      "cost_type": "Aries",
+      "starting_level_offset": 1,
+      "rounding": "round",
+      "formula": "",
+      "override_level": {},
+      "override_scaling": {},
+      "override_cost_type": {},
+      "index": 0,
+      "name": "Aries"
+    },
+    {
+      "wiki_name": "Taurus",
+      "max_level": 22,
+      "scaling": 1.25,
+      "mode": "exponential",
+      "base_cost": 150.0,
+      "cost_type": "Taurus",
+      "starting_level_offset": 1,
+      "rounding": "round",
+      "formula": "",
+      "override_level": {},
+      "override_scaling": {},
+      "override_cost_type": {},
+      "index": 1,
+      "name": "Taurus"
+    },
+    {
+      "wiki_name": "Gemini",
+      "max_level": 54,
+      "scaling": 1.25,
+      "mode": "exponential",
+      "base_cost": 150.0,
+      "cost_type": "Gemini",
+      "starting_level_offset": 1,
+      "rounding": "round",
+      "formula": "",
+      "override_level": {
+        "29": 352000000000.0,
+        "35": 30000000000000.0
+      },
+      "override_scaling": {
+        "35": 1.3
+      },
+      "override_cost_type": {},
+      "index": 2,
+      "name": "Gemini"
+    },
+    {
+      "wiki_name": "Cancer",
+      "max_level": 48,
+      "scaling": 1.25,
+      "mode": "exponential",
+      "base_cost": 300.0,
+      "cost_type": "Cancer",
+      "starting_level_offset": 1,
+      "rounding": "round",
+      "formula": "",
+      "override_level": {},
+      "override_scaling": {},
+      "override_cost_type": {},
+      "index": 3,
+      "name": "Cancer"
+    },
+    {
+      "wiki_name": "Leo",
+      "max_level": 5,
+      "scaling": 3.0,
+      "mode": "exponential",
+      "base_cost": 10000.0,
+      "cost_type": "Leo",
+      "starting_level_offset": 1,
+      "rounding": "round",
+      "formula": "",
+      "override_level": {},
+      "override_scaling": {},
+      "override_cost_type": {},
+      "index": 4,
+      "name": "Leo"
+    },
+    {
+      "wiki_name": "Virgo",
+      "max_level": 45,
+      "scaling": 1.25,
+      "mode": "exponential",
+      "base_cost": 300.0,
+      "cost_type": "Virgo",
+      "starting_level_offset": 1,
+      "rounding": "round",
+      "formula": "",
+      "override_level": {
+        "31": 500000000000000.0
+      },
+      "override_scaling": {
+        "31": 1.3
+      },
+      "override_cost_type": {},
+      "index": 5,
+      "name": "Virgo"
+    },
+    {
+      "wiki_name": "Libra",
+      "max_level": 22,
+      "scaling": 1.25,
+      "mode": "exponential",
+      "base_cost": 300.0,
+      "cost_type": "Libra",
+      "starting_level_offset": 1,
+      "rounding": "round",
+      "formula": "",
+      "override_level": {},
+      "override_scaling": {},
+      "override_cost_type": {},
+      "index": 6,
+      "name": "Libra"
+    },
+    {
+      "wiki_name": "Scorpio",
+      "max_level": 127,
+      "scaling": 1.15,
+      "mode": "exponential",
+      "base_cost": 150.0,
+      "cost_type": "Scorpio",
+      "starting_level_offset": 1,
+      "rounding": "round",
+      "formula": "",
+      "override_level": {
+        "53": 3480000000.0,
+        "109": 36800000000000.0,
+        "114": 84300000000000.0
+      },
+      "override_scaling": {
+        "53": 1.18
+      },
+      "override_cost_type": {},
+      "index": 7,
+      "name": "Scorpio"
+    },
+    {
+      "wiki_name": "Sagittarius",
+      "max_level": 17,
+      "scaling": 1.25,
+      "mode": "exponential",
+      "base_cost": 500.0,
+      "cost_type": "Sagittarius",
+      "starting_level_offset": 1,
+      "rounding": "round",
+      "formula": "",
+      "override_level": {},
+      "override_scaling": {},
+      "override_cost_type": {},
+      "index": 8,
+      "name": "Sagittarius"
+    },
+    {
+      "wiki_name": "Capricorn",
+      "max_level": 73,
+      "scaling": 1.25,
+      "mode": "exponential",
+      "base_cost": 300.0,
+      "cost_type": "Capricorn",
+      "starting_level_offset": 1,
+      "rounding": "round",
+      "formula": "",
+      "override_level": {
+        "24": 136000000.0,
+        "34": 59900000000.0,
+        "44": 313000000000.0,
+        "46": 436000000000.0,
+        "47": 515000000000.0
+      },
+      "override_scaling": {
+        "34": 1.18
+      },
+      "override_cost_type": {},
+      "index": 9,
+      "name": "Capricorn"
+    },
+    {
+      "wiki_name": "Aquarius",
+      "max_level": 25,
+      "scaling": 1.4,
+      "mode": "exponential",
+      "base_cost": 3000.0,
+      "cost_type": "Aquarius",
+      "starting_level_offset": 1,
+      "rounding": "round",
+      "formula": "",
+      "override_level": {},
+      "override_scaling": {},
+      "override_cost_type": {},
+      "index": 10,
+      "name": "Aquarius"
+    },
+    {
+      "wiki_name": "Pisces",
+      "max_level": 4,
+      "scaling": 1.69,
+      "mode": "exponential",
+      "base_cost": 100000.0,
+      "cost_type": "Pisces",
+      "starting_level_offset": 1,
+      "rounding": "round",
+      "formula": "",
+      "override_level": {},
+      "override_scaling": {},
+      "override_cost_type": {},
+      "index": 11,
+      "name": "Pisces"
+    },
+    {
+      "wiki_name": "Ophiuchus",
+      "max_level": 19,
+      "scaling": 1.8,
+      "mode": "exponential",
+      "base_cost": 125000.0,
+      "cost_type": "Ophiuchus",
+      "starting_level_offset": 1,
+      "rounding": "round",
+      "formula": "",
+      "override_level": {
+        "9": 715000000.0
+      },
+      "override_scaling": {
+        "9": 1.25
+      },
+      "override_cost_type": {},
+      "index": 12,
+      "name": "Ophiuchus"
+    },
+    {
+      "wiki_name": "Orion",
+      "max_level": 43,
+      "scaling": 1.27,
+      "mode": "exponential",
+      "base_cost": 125000.0,
+      "cost_type": "Orion",
+      "starting_level_offset": 1,
+      "rounding": "round",
+      "formula": "",
+      "override_level": {
+        "39": 82600000000.0
+      },
+      "override_scaling": {
+        "39": 1.3
+      },
+      "override_cost_type": {},
+      "index": 13,
+      "name": "Orion"
+    },
+    {
+      "wiki_name": "Hercules",
+      "max_level": 65,
+      "scaling": 1.29,
+      "mode": "exponential",
+      "base_cost": 175000.0,
+      "cost_type": "Hercules",
+      "starting_level_offset": 1,
+      "rounding": "round",
+      "formula": "",
+      "override_level": {
+        "36": 374357984197.0
+      },
+      "override_scaling": {
+        "36": 1.3
+      },
+      "override_cost_type": {},
+      "index": 14,
+      "name": "Hercules"
+    },
+    {
+      "wiki_name": "Draco",
+      "max_level": 40,
+      "scaling": 1.3,
+      "mode": "exponential",
+      "base_cost": 250000.0,
+      "cost_type": "Draco",
+      "starting_level_offset": 1,
+      "rounding": "round",
+      "formula": "",
+      "override_level": {
+        "26": 66200000000.0,
+        "31": 25000000000000.0
+      },
+      "override_scaling": {},
+      "override_cost_type": {},
+      "index": 15,
+      "name": "Draco"
+    },
+    {
+      "wiki_name": "Cetus",
+      "max_level": 32,
+      "scaling": 1.3,
+      "mode": "exponential",
+      "base_cost": 1025000.0,
+      "cost_type": "Cetus",
+      "starting_level_offset": 1,
+      "rounding": "round",
+      "formula": "",
+      "override_level": {
+        "23": 2480000000.0
+      },
+      "override_scaling": {},
+      "override_cost_type": {},
+      "index": 16,
+      "name": "Cetus"
+    },
+    {
+      "wiki_name": "Phoenix",
+      "max_level": 20,
+      "scaling": 1.3,
+      "mode": "exponential",
+      "base_cost": 2025000.0,
+      "cost_type": "Phoenix",
+      "starting_level_offset": 1,
+      "rounding": "round",
+      "formula": "",
+      "override_level": {},
+      "override_scaling": {},
+      "override_cost_type": {},
+      "index": 17,
+      "name": "Phoenix"
+    },
+    {
+      "wiki_name": "Eridanus",
+      "max_level": 40,
+      "scaling": 1.3,
+      "mode": "exponential",
+      "base_cost": 500000000000.0,
+      "cost_type": "Eridanus",
+      "starting_level_offset": 1,
+      "rounding": "round",
+      "formula": "",
+      "override_level": {
+        "23": 247000000000000.0
+      },
+      "override_scaling": {},
+      "override_cost_type": {},
+      "index": 18,
+      "name": "Eridanus"
+    },
+    {
+      "wiki_name": "Lynx",
+      "max_level": 50,
+      "scaling": 1.25,
+      "mode": "exponential",
+      "base_cost": 10000000000000.0,
+      "cost_type": "Lynx",
+      "starting_level_offset": 1,
+      "rounding": "round",
+      "formula": "",
+      "override_level": {},
+      "override_scaling": {},
+      "override_cost_type": {},
+      "index": 19,
+      "name": "Lynx"
+    },
+    {
+      "wiki_name": "Vulpecula",
+      "max_level": 40,
+      "scaling": 1.25,
+      "mode": "exponential",
+      "base_cost": 16000000000000.0,
+      "cost_type": "Vulpecula",
+      "starting_level_offset": 1,
+      "rounding": "round",
+      "formula": "",
+      "override_level": {},
+      "override_scaling": {},
+      "override_cost_type": {},
+      "index": 20,
+      "name": "Vulpecula"
+    },
+    {
+      "wiki_name": "Corvus",
+      "max_level": 50,
+      "scaling": 1.25,
+      "mode": "exponential",
+      "base_cost": 65000000000000.0,
+      "cost_type": "Corvus",
+      "starting_level_offset": 1,
+      "rounding": "floor",
+      "formula": "",
+      "override_level": {},
+      "override_scaling": {},
+      "override_cost_type": {},
+      "index": 21,
+      "name": "Corvus"
+    },
+    {
+      "wiki_name": "Hydra",
+      "max_level": 50,
+      "scaling": 1.25,
+      "mode": "exponential",
+      "base_cost": 125000000000000.0,
+      "cost_type": "Hydra",
+      "starting_level_offset": 1,
+      "rounding": "floor",
+      "formula": "",
+      "override_level": {},
+      "override_scaling": {},
+      "override_cost_type": {},
+      "index": 22,
+      "name": "Hydra"
+    }
+  ],
+  "regular_upgrades": [
+    {
+      "wiki_name": "Upgrade Telescope",
+      "max_level": 23,
+      "scaling": 1.25,
+      "mode": "exponential",
+      "base_cost": 1.0,
+      "cost_type": "",
+      "starting_level_offset": 0,
+      "rounding": "floor",
+      "formula": "",
+      "override_level": {
+        "3": 5469.0,
+        "5": 10.0,
+        "6": 10680.0,
+        "9": 100.0,
+        "10": 26080.0,
+        "12": 500.0,
+        "13": 50930.0,
+        "15": 1110000.0,
+        "19": 25000000000000.0,
+        "20": 2.5e+17,
+        "21": 5e+17,
+        "22": 1e+21,
+        "23": 2.5e+23
+      },
+      "override_scaling": {
+        "15": 3.75
+      },
+      "override_cost_type": {
+        "1": "Stone Vein",
+        "2": "Magma Vein",
+        "3": "Virtual Vein",
+        "4": "Space Vein",
+        "5": "Super Star",
+        "6": "Atomic Vein",
+        "7": "Cloud Vein",
+        "8": "Beach Vein",
+        "9": "Super Star",
+        "10": "Valley Vein",
+        "11": "Cloud Vein",
+        "12": "Super Star",
+        "13": "Valley Vein",
+        "14": "Jurassic Vein",
+        "15": "Roman Vein",
+        "16": "Industrial Vein",
+        "17": "Warfront Vein",
+        "18": "Neon Vein",
+        "19": "Wonderland Vein",
+        "20": "Enchanted Vein",
+        "21": "Candyland Vein",
+        "22": "Candyland Vein",
+        "23": "Enchanted Vein"
+      },
+      "index": 0,
+      "name": "Upgrade Telescope",
+      "telescope_req": 0
+    },
+    {
+      "wiki_name": "Auto-Catch Stars",
+      "max_level": 15,
+      "scaling": 1.25,
+      "mode": "exponential",
+      "base_cost": 5500.0,
+      "cost_type": "",
+      "starting_level_offset": 0,
+      "rounding": "floor",
+      "formula": "",
+      "override_level": {
+        "5": 10.0,
+        "6": 16790.0,
+        "10": 25.0,
+        "11": 51220.0,
+        "15": 50.0
+      },
+      "override_scaling": {},
+      "override_cost_type": {
+        "1": "Virtual Vein",
+        "2": "Cloud Vein",
+        "3": "Deep Sea Vein",
+        "4": "Magma Vein",
+        "5": "Super Star",
+        "6": "Atomic Vein",
+        "7": "Beach Vein",
+        "8": "Magma Vein",
+        "9": "Valley Vein",
+        "10": "Super Star",
+        "11": "Cloud Vein",
+        "12": "Space Vein",
+        "13": "Magma Vein",
+        "14": "Atomic Vein",
+        "15": "Super Star"
+      },
+      "index": 1,
+      "name": "Auto-Catch Stars",
+      "telescope_req": 0
+    },
+    {
+      "wiki_name": "Star Spawn Rate",
+      "max_level": 20,
+      "scaling": 1.25,
+      "mode": "exponential",
+      "base_cost": 6500.0,
+      "cost_type": "",
+      "starting_level_offset": 0,
+      "rounding": "floor",
+      "formula": "",
+      "override_level": {
+        "5": 10.0,
+        "6": 19840.0,
+        "10": 25.0,
+        "11": 60540.0,
+        "15": 50.0,
+        "16": 184740.0
+      },
+      "override_scaling": {},
+      "override_cost_type": {
+        "1": "Magma Vein",
+        "2": "Space Vein",
+        "3": "Cloud Vein",
+        "4": "Virtual Vein",
+        "5": "Super Star",
+        "6": "Deep Sea Vein",
+        "7": "Cloud Vein",
+        "8": "Valley Vein",
+        "9": "Space Vein",
+        "10": "Super Star",
+        "11": "Deep Sea Vein",
+        "12": "Beach Vein",
+        "13": "Cloud Vein",
+        "14": "Valley Vein",
+        "15": "Super Star",
+        "16": "Space Vein",
+        "17": "Atomic Vein",
+        "18": "Virtual Vein",
+        "19": "Magma Vein",
+        "20": "Deep Sea Vein"
+      },
+      "index": 2,
+      "name": "Star Spawn Rate",
+      "telescope_req": 0
+    },
+    {
+      "wiki_name": "Double Star",
+      "max_level": 20,
+      "scaling": 1.25,
+      "mode": "exponential",
+      "base_cost": 7500.0,
+      "cost_type": "",
+      "starting_level_offset": 0,
+      "rounding": "floor",
+      "formula": "",
+      "override_level": {
+        "5": 10.0,
+        "6": 22890.0,
+        "10": 25.0,
+        "11": 69850.0,
+        "15": 50.0,
+        "16": 213160.0
+      },
+      "override_scaling": {},
+      "override_cost_type": {
+        "1": "Space Vein",
+        "2": "Magma Vein",
+        "3": "Cloud Vein",
+        "4": "Virtual Vein",
+        "5": "Super Star",
+        "6": "Atomic Vein",
+        "7": "Deep Sea Vein",
+        "8": "Space Vein",
+        "9": "Atomic Vein",
+        "10": "Super Star",
+        "11": "Beach Vein",
+        "12": "Deep Sea Vein",
+        "13": "Cloud Vein",
+        "14": "Virtual Vein",
+        "15": "Super Star",
+        "16": "Space Vein",
+        "17": "Magma Vein",
+        "18": "Deep Sea Vein",
+        "19": "Beach Vein",
+        "20": "Valley Vein"
+      },
+      "index": 3,
+      "name": "Double Star Chance",
+      "telescope_req": 0
+    },
+    {
+      "wiki_name": "Super Star Spawn",
+      "max_level": 25,
+      "scaling": 1.25,
+      "mode": "exponential",
+      "base_cost": 9500.0,
+      "cost_type": "",
+      "starting_level_offset": 0,
+      "rounding": "floor",
+      "formula": "",
+      "override_level": {
+        "5": 10.0,
+        "6": 28992.0,
+        "10": 25.0,
+        "11": 88480.0,
+        "15": 50.0,
+        "16": 270010.0,
+        "21": 206000000.0
+      },
+      "override_scaling": {},
+      "override_cost_type": {
+        "1": "Cloud Vein",
+        "2": "Virtual Vein",
+        "3": "Atomic Vein",
+        "4": "Magma Vein",
+        "5": "Super Star",
+        "6": "Cloud Vein",
+        "7": "Beach Vein",
+        "8": "Cloud Vein",
+        "9": "Space Vein",
+        "10": "Super Star",
+        "11": "Virtual Vein",
+        "12": "Cloud Vein",
+        "13": "Beach Vein",
+        "14": "Atomic Vein",
+        "15": "Super Star",
+        "16": "Cloud Vein",
+        "17": "Valley Vein",
+        "18": "Space Vein",
+        "19": "Magma Vein",
+        "20": "Beach Vein",
+        "21": "Valley Vein",
+        "22": "Volcano Vein",
+        "23": "Roman Vein",
+        "24": "Industrial Vein",
+        "25": "Jungle Vein"
+      },
+      "index": 4,
+      "name": "Super Star Spawn Rate",
+      "telescope_req": 0
+    },
+    {
+      "wiki_name": "Star Supernova Chance",
+      "max_level": 25,
+      "scaling": 1.3,
+      "mode": "exponential",
+      "base_cost": 50000.0,
+      "cost_type": "",
+      "starting_level_offset": 0,
+      "rounding": "floor",
+      "formula": "",
+      "override_level": {
+        "5": 50.0,
+        "6": 185650.0,
+        "10": 125.0,
+        "11": 689290.0,
+        "15": 250.0,
+        "16": 2560000.0,
+        "21": 237560000.0
+      },
+      "override_scaling": {},
+      "override_cost_type": {
+        "1": "Atomic Vein",
+        "2": "Beach Vein",
+        "3": "Space Vein",
+        "4": "Valley Vein",
+        "5": "Super Star",
+        "6": "Magma Vein",
+        "7": "Cloud Vein",
+        "8": "Virtual Vein",
+        "9": "Deep Sea Vein",
+        "10": "Super Star",
+        "11": "Beach Vein",
+        "12": "Valley Vein",
+        "13": "Atomic Vein",
+        "14": "Virtual Vein",
+        "15": "Super Star",
+        "16": "Cloud Vein",
+        "17": "Beach Vein",
+        "18": "Deep Sea Vein",
+        "19": "Valley Vein",
+        "20": "Cloud Vein",
+        "21": "Jurassic Vein",
+        "22": "Roman Vein",
+        "23": "Industrial Vein",
+        "24": "Warfront Vein",
+        "25": "Neon Vein"
+      },
+      "index": 5,
+      "name": "Star Supernova Chance",
+      "telescope_req": 10
+    },
+    {
+      "wiki_name": "Super Star 10x Chance",
+      "max_level": 25,
+      "scaling": 1.3,
+      "mode": "exponential",
+      "base_cost": 95000.0,
+      "cost_type": "",
+      "starting_level_offset": 0,
+      "rounding": "floor",
+      "formula": "",
+      "override_level": {
+        "21": 451370000.0
+      },
+      "override_scaling": {},
+      "override_cost_type": {
+        "1": "Deep Sea Vein",
+        "2": "Beach Vein",
+        "3": "Valley Vein",
+        "4": "Jungle Vein",
+        "5": "Volcano Vein",
+        "6": "Valley Vein",
+        "7": "Jungle Vein",
+        "8": "Volcano Vein",
+        "9": "Jungle Vein",
+        "10": "Volcano Vein",
+        "11": "Jungle Vein",
+        "12": "Volcano Vein",
+        "13": "Jungle Vein",
+        "14": "Volcano Vein",
+        "15": "Jungle Vein",
+        "16": "Volcano Vein",
+        "17": "Jungle Vein",
+        "18": "Volcano Vein",
+        "19": "Jungle Vein",
+        "20": "Volcano Vein",
+        "21": "Jungle Vein",
+        "22": "Volcano Vein",
+        "23": "Jungle Vein",
+        "24": "Volcano Vein",
+        "25": "Neon Vein"
+      },
+      "index": 6,
+      "name": "Super Star 10x Chance",
+      "telescope_req": 12
+    },
+    {
+      "wiki_name": "Star Supergiant Chance",
+      "max_level": 25,
+      "scaling": 1.3,
+      "mode": "exponential",
+      "base_cost": 1000000.0,
+      "cost_type": "",
+      "starting_level_offset": 0,
+      "rounding": "floor",
+      "formula": "",
+      "override_level": {
+        "21": 950250000.0
+      },
+      "override_scaling": {},
+      "override_cost_type": {
+        "1": "Jurassic Vein",
+        "2": "Jungle Vein",
+        "3": "Deep Sea Vein",
+        "4": "Roman Vein",
+        "5": "Volcano Vein",
+        "6": "Jurassic Vein",
+        "7": "Industrial Vein",
+        "8": "Valley Vein",
+        "9": "Jungle Vein",
+        "10": "Roman Vein",
+        "11": "Volcano Vein",
+        "12": "Industrial Vein",
+        "13": "Jurassic Vein",
+        "14": "Deep Sea Vein",
+        "15": "Valley Vein",
+        "16": "Roman Vein",
+        "17": "Industrial Vein",
+        "18": "Jurassic Vein",
+        "19": "Volcano Vein",
+        "20": "Industrial Vein",
+        "21": "Jurassic Vein",
+        "22": "Roman Vein",
+        "23": "Industrial Vein",
+        "24": "Warfront Vein",
+        "25": "Neon Vein"
+      },
+      "index": 7,
+      "name": "Star Supergiant Chance",
+      "telescope_req": 14
+    },
+    {
+      "wiki_name": "Capper Upper",
+      "max_level": 5,
+      "scaling": 1.3,
+      "mode": "exponential",
+      "base_cost": 500000000.0,
+      "cost_type": "",
+      "starting_level_offset": 0,
+      "rounding": "floor",
+      "formula": "",
+      "override_level": {},
+      "override_scaling": {},
+      "override_cost_type": {
+        "1": "Jurassic Vein",
+        "2": "Roman Vein",
+        "3": "Industrial Vein",
+        "4": "Warfront Vein",
+        "5": "Neon Vein"
+      },
+      "index": 8,
+      "name": "Capper Upper",
+      "telescope_req": 17
+    },
+    {
+      "wiki_name": "Super Star Supergiant Chance",
+      "max_level": 20,
+      "scaling": 1.3,
+      "mode": "exponential",
+      "base_cost": 35000000000.0,
+      "cost_type": "",
+      "starting_level_offset": 0,
+      "rounding": "floor",
+      "formula": "",
+      "override_level": {},
+      "override_scaling": {},
+      "override_cost_type": {
+        "1": "Volcano Vein",
+        "2": "Jurassic Vein",
+        "3": "Roman Vein",
+        "4": "Industrial Vein",
+        "5": "Jungle Vein",
+        "6": "Volcano Vein",
+        "7": "Jurassic Vein",
+        "8": "Roman Vein",
+        "9": "Industrial Vein",
+        "10": "Jungle Vein",
+        "11": "Volcano Vein",
+        "12": "Jurassic Vein",
+        "13": "Roman Vein",
+        "14": "Industrial Vein",
+        "15": "Jungle Vein",
+        "16": "Volcano Vein",
+        "17": "Jurassic Vein",
+        "18": "Roman Vein",
+        "19": "Industrial Vein",
+        "20": "Warfront Vein"
+      },
+      "index": 9,
+      "name": "Super Star Supergiant Chance",
+      "telescope_req": 18
+    },
+    {
+      "wiki_name": "All Star Multiplier",
+      "max_level": 30,
+      "scaling": 1.45,
+      "mode": "exponential",
+      "base_cost": 60000000000.0,
+      "cost_type": "",
+      "starting_level_offset": 0,
+      "rounding": "floor",
+      "formula": "",
+      "override_level": {},
+      "override_scaling": {},
+      "override_cost_type": {
+        "1": "Industrial Vein",
+        "2": "Warfront Vein",
+        "3": "Jurassic Vein",
+        "4": "Roman Vein",
+        "5": "Industrial Vein",
+        "6": "Warfront Vein",
+        "7": "Neon Vein",
+        "8": "Roman Vein",
+        "9": "Industrial Vein",
+        "10": "Warfront Vein",
+        "11": "Neon Vein",
+        "12": "Jurassic Vein",
+        "13": "Roman Vein",
+        "14": "Warfront Vein",
+        "15": "Jurassic Vein",
+        "16": "Roman Vein",
+        "17": "Industrial Vein",
+        "18": "Neon Vein",
+        "19": "Jurassic Vein",
+        "20": "Roman Vein",
+        "21": "Warfront Vein",
+        "22": "Beach Vein",
+        "23": "Neon Vein",
+        "24": "Warfront Vein",
+        "25": "Industrial Vein",
+        "26": "Roman Vein",
+        "27": "Deep Sea Vein",
+        "28": "Neon Vein",
+        "29": "Warfront Vein",
+        "30": "Neon Vein"
+      },
+      "index": 10,
+      "name": "All Star Multiplier",
+      "telescope_req": 18
+    },
+    {
+      "wiki_name": "Super Star Radiant Chance",
+      "max_level": 25,
+      "scaling": 1.45,
+      "mode": "exponential",
+      "base_cost": 10000000000000.0,
+      "cost_type": "",
+      "starting_level_offset": 0,
+      "rounding": "floor",
+      "formula": "",
+      "override_level": {},
+      "override_scaling": {},
+      "override_cost_type": {
+        "1": "Wonderland Vein",
+        "2": "Wonderland Vein",
+        "3": "Wonderland Vein",
+        "4": "Wonderland Vein",
+        "5": "Wonderland Vein",
+        "6": "Pirate Vein",
+        "7": "Wonderland Vein",
+        "8": "Pirate Vein",
+        "9": "Wonderland Vein",
+        "10": "Pirate Vein",
+        "11": "Arabian Vein",
+        "12": "Pirate Vein",
+        "13": "Wonderland Vein",
+        "14": "Pirate Vein",
+        "15": "Wonderland Vein",
+        "16": "Arabian Vein",
+        "17": "Pirate Vein",
+        "18": "Wonderland Vein",
+        "19": "Pirate Vein",
+        "20": "Wonderland Vein",
+        "21": "Arabian Vein",
+        "22": "Pirate Vein",
+        "23": "Wonderland Vein",
+        "24": "Pirate Vein",
+        "25": "Wonderland Vein"
+      },
+      "index": 11,
+      "name": "Super Star Radiant Chance",
+      "telescope_req": 19
+    },
+    {
+      "wiki_name": "Star Radiant Multi",
+      "max_level": 25,
+      "scaling": 1.35,
+      "mode": "exponential",
+      "base_cost": 5e+18,
+      "cost_type": "Enchanted Vein",
+      "starting_level_offset": 0,
+      "rounding": "floor",
+      "formula": "",
+      "override_level": {},
+      "override_scaling": {},
+      "override_cost_type": {},
+      "index": 12,
+      "name": "Star Radiant Multi",
+      "telescope_req": 20
+    },
+    {
+      "wiki_name": "Novagiant Combo Multi",
+      "max_level": 30,
+      "scaling": 1.3,
+      "mode": "exponential",
+      "base_cost": 1e+19,
+      "cost_type": "Candyland Vein",
+      "starting_level_offset": 0,
+      "rounding": "floor",
+      "formula": "",
+      "override_level": {},
+      "override_scaling": {},
+      "override_cost_type": {},
+      "index": 13,
+      "name": "Novagiant Combo Multi",
+      "telescope_req": 21
+    },
+    {
+      "wiki_name": "Super Star Radiant Multi",
+      "max_level": 30,
+      "scaling": 1.3,
+      "mode": "exponential",
+      "base_cost": 5e+21,
+      "cost_type": "Enchanted Vein",
+      "starting_level_offset": 0,
+      "rounding": "floor",
+      "formula": "",
+      "override_level": {},
+      "override_scaling": {},
+      "override_cost_type": {},
+      "index": 14,
+      "name": "Super Star Radiant Multi",
+      "telescope_req": 22
+    },
+    {
+      "wiki_name": "All Supergiant Multi",
+      "max_level": 30,
+      "scaling": 1.3,
+      "mode": "exponential",
+      "base_cost": 3e+22,
+      "cost_type": "Candyland Vein",
+      "starting_level_offset": 0,
+      "rounding": "floor",
+      "formula": "",
+      "override_level": {},
+      "override_scaling": {},
+      "override_cost_type": {},
+      "index": 15,
+      "name": "All Supergiant Multi",
+      "telescope_req": 23
+    }
+  ],
+  "super_star_upgrades": [
+    {
+      "wiki_name": "Rainbow Vein Chance",
+      "max_level": 10,
+      "scaling": 1.3,
+      "mode": "exponential",
+      "base_cost": 15.0,
+      "cost_type": "Super Star",
+      "starting_level_offset": 0,
+      "rounding": "round",
+      "formula": "",
+      "override_level": {},
+      "override_scaling": {},
+      "override_cost_type": {},
+      "index": 0,
+      "name": "Rainbow Vein Chance",
+      "telescope_req": 0,
+      "prev_unlock_level": 0
+    },
+    {
+      "wiki_name": "Double Contract Points",
+      "max_level": 10,
+      "scaling": 1.3,
+      "mode": "exponential",
+      "base_cost": 20.0,
+      "cost_type": "Super Star",
+      "starting_level_offset": 0,
+      "rounding": "round",
+      "formula": "",
+      "override_level": {},
+      "override_scaling": {},
+      "override_cost_type": {},
+      "index": 1,
+      "name": "Double Contract Points",
+      "telescope_req": 0,
+      "prev_unlock_level": 5
+    },
+    {
+      "wiki_name": "Experience Gain",
+      "max_level": 10,
+      "scaling": 1.3,
+      "mode": "exponential",
+      "base_cost": 25.0,
+      "cost_type": "Super Star",
+      "starting_level_offset": 0,
+      "rounding": "round",
+      "formula": "",
+      "override_level": {},
+      "override_scaling": {},
+      "override_cost_type": {},
+      "index": 2,
+      "name": "Experience Gain",
+      "telescope_req": 0,
+      "prev_unlock_level": 5
+    },
+    {
+      "wiki_name": "Item Duration",
+      "max_level": 10,
+      "scaling": 1.3,
+      "mode": "exponential",
+      "base_cost": 30.0,
+      "cost_type": "Super Star",
+      "starting_level_offset": 0,
+      "rounding": "round",
+      "formula": "",
+      "override_level": {},
+      "override_scaling": {},
+      "override_cost_type": {},
+      "index": 3,
+      "name": "Item Duration",
+      "telescope_req": 0,
+      "prev_unlock_level": 5
+    },
+    {
+      "wiki_name": "Base Game Speed",
+      "max_level": 10,
+      "scaling": 1.3,
+      "mode": "exponential",
+      "base_cost": 150.0,
+      "cost_type": "Super Star",
+      "starting_level_offset": 0,
+      "rounding": "round",
+      "formula": "",
+      "override_level": {},
+      "override_scaling": {},
+      "override_cost_type": {},
+      "index": 4,
+      "name": "Base Game Speed",
+      "telescope_req": 0,
+      "prev_unlock_level": 5
+    },
+    {
+      "wiki_name": "Star Caps",
+      "max_level": 2,
+      "scaling": 4.6,
+      "mode": "exponential",
+      "base_cost": 1500.0,
+      "cost_type": "Super Star",
+      "starting_level_offset": 0,
+      "rounding": "round",
+      "formula": "",
+      "override_level": {},
+      "override_scaling": {},
+      "override_cost_type": {},
+      "index": 5,
+      "name": "Star Level Caps",
+      "telescope_req": 0,
+      "prev_unlock_level": 5
+    },
+    {
+      "wiki_name": "Aries, Gemini, Cancer Cap",
+      "max_level": 3,
+      "scaling": 1.75,
+      "mode": "exponential",
+      "base_cost": 2000.0,
+      "cost_type": "Super Star",
+      "starting_level_offset": 0,
+      "rounding": "round",
+      "formula": "",
+      "override_level": {},
+      "override_scaling": {},
+      "override_cost_type": {},
+      "index": 6,
+      "name": "Aries, Gemini, Cancer Cap",
+      "telescope_req": 0,
+      "prev_unlock_level": 2
+    },
+    {
+      "wiki_name": "Virgo, Aqua, Ophi Cap",
+      "max_level": 3,
+      "scaling": 1.75,
+      "mode": "exponential",
+      "base_cost": 3500.0,
+      "cost_type": "Super Star",
+      "starting_level_offset": 0,
+      "rounding": "round",
+      "formula": "",
+      "override_level": {
+        "3": 9750.0
+      },
+      "override_scaling": {},
+      "override_cost_type": {},
+      "index": 7,
+      "name": "Virgo, Aqua, Ophi Cap",
+      "telescope_req": 0,
+      "prev_unlock_level": 3
+    },
+    {
+      "wiki_name": "Supergiant Star Multiplier",
+      "max_level": 20,
+      "scaling": 1.3,
+      "mode": "exponential",
+      "base_cost": 3000.0,
+      "cost_type": "Super Star",
+      "starting_level_offset": 0,
+      "rounding": "round",
+      "formula": "",
+      "override_level": {},
+      "override_scaling": {},
+      "override_cost_type": {},
+      "index": 8,
+      "name": "Supergiant Star Multiplier",
+      "telescope_req": 14,
+      "prev_unlock_level": 3
+    },
+    {
+      "wiki_name": "Golden Ore Multiplier",
+      "max_level": 15,
+      "scaling": 1.25,
+      "mode": "exponential",
+      "base_cost": 50000.0,
+      "cost_type": "Super Star",
+      "starting_level_offset": 0,
+      "rounding": "round",
+      "formula": "",
+      "override_level": {},
+      "override_scaling": {},
+      "override_cost_type": {},
+      "index": 9,
+      "name": "Golden Ore Multiplier",
+      "telescope_req": 17,
+      "prev_unlock_level": 15
+    },
+    {
+      "wiki_name": "Banked Freebies & Lootbugs",
+      "max_level": 5,
+      "scaling": 1.3,
+      "mode": "exponential",
+      "base_cost": 100000.0,
+      "cost_type": "Super Star",
+      "starting_level_offset": 0,
+      "rounding": "round",
+      "formula": "",
+      "override_level": {},
+      "override_scaling": {},
+      "override_cost_type": {},
+      "index": 10,
+      "name": "Banked Freebies & Lootbugs",
+      "telescope_req": 17,
+      "prev_unlock_level": 5
+    },
+    {
+      "wiki_name": "Elixir & Void Grade Cap",
+      "max_level": 5,
+      "scaling": 1.3,
+      "mode": "exponential",
+      "base_cost": 175000.0,
+      "cost_type": "Super Star",
+      "starting_level_offset": 0,
+      "rounding": "round",
+      "formula": "",
+      "override_level": {},
+      "override_scaling": {},
+      "override_cost_type": {},
+      "index": 11,
+      "name": "Elixir & Void Grade Cap",
+      "telescope_req": 17,
+      "prev_unlock_level": 5
+    },
+    {
+      "wiki_name": "Unlock The Black Hole",
+      "max_level": 1,
+      "scaling": 1.0,
+      "mode": "exponential",
+      "base_cost": 2500000.0,
+      "cost_type": "Super Star",
+      "starting_level_offset": 0,
+      "rounding": "round",
+      "formula": "",
+      "override_level": {},
+      "override_scaling": {},
+      "override_cost_type": {},
+      "index": 12,
+      "name": "Unlock The Black Hole",
+      "telescope_req": 18,
+      "prev_unlock_level": 5
+    },
+    {
+      "wiki_name": "Lootbug Loot Multiplier",
+      "max_level": 20,
+      "scaling": 1.35,
+      "mode": "exponential",
+      "base_cost": 875000.0,
+      "cost_type": "Super Star",
+      "starting_level_offset": 0,
+      "rounding": "round",
+      "formula": "",
+      "override_level": {},
+      "override_scaling": {},
+      "override_cost_type": {},
+      "index": 13,
+      "name": "Lootbug Loot Multiplier",
+      "telescope_req": 18,
+      "prev_unlock_level": 1
+    },
+    {
+      "wiki_name": "Novagiant Combo Multiplier",
+      "max_level": 15,
+      "scaling": 1.35,
+      "mode": "exponential",
+      "base_cost": 1150000.0,
+      "cost_type": "Super Star",
+      "starting_level_offset": 0,
+      "rounding": "round",
+      "formula": "",
+      "override_level": {},
+      "override_scaling": {},
+      "override_cost_type": {},
+      "index": 14,
+      "name": "Novagiant Combo Multiplier",
+      "telescope_req": 18,
+      "prev_unlock_level": 5
+    },
+    {
+      "wiki_name": "Fish Income Multiplier",
+      "max_level": 15,
+      "scaling": 1.35,
+      "mode": "exponential",
+      "base_cost": 1350000.0,
+      "cost_type": "Super Star",
+      "starting_level_offset": 0,
+      "rounding": "round",
+      "formula": "",
+      "override_level": {},
+      "override_scaling": {},
+      "override_cost_type": {},
+      "index": 15,
+      "name": "Fish Income Multiplier",
+      "telescope_req": 18,
+      "prev_unlock_level": 5
+    },
+    {
+      "wiki_name": "Galactic Floor Chance",
+      "max_level": 20,
+      "scaling": 1.3,
+      "mode": "formula",
+      "base_cost": 2750000.0,
+      "cost_type": "Super Star",
+      "starting_level_offset": 0,
+      "rounding": "round",
+      "formula": "baseCost*(costScaling+n*0.01)^n",
+      "override_level": {},
+      "override_scaling": {},
+      "override_cost_type": {},
+      "index": 16,
+      "name": "Galactic Floor Chance",
+      "telescope_req": 19,
+      "prev_unlock_level": 5
+    },
+    {
+      "wiki_name": "Golden Ore Chance",
+      "max_level": 20,
+      "scaling": 1.3,
+      "mode": "formula",
+      "base_cost": 3500000.0,
+      "cost_type": "Super Star",
+      "starting_level_offset": 0,
+      "rounding": "round",
+      "formula": "baseCost*(costScaling+n*0.01)^n",
+      "override_level": {},
+      "override_scaling": {},
+      "override_cost_type": {},
+      "index": 17,
+      "name": "Golden Ore Chance",
+      "telescope_req": 19,
+      "prev_unlock_level": 5
+    },
+    {
+      "wiki_name": "Star Radiant Chance",
+      "max_level": 20,
+      "scaling": 1.3,
+      "mode": "formula",
+      "base_cost": 4750000.0,
+      "cost_type": "Super Star",
+      "starting_level_offset": 0,
+      "rounding": "round",
+      "formula": "baseCost*(costScaling+n*0.01)^n",
+      "override_level": {},
+      "override_scaling": {},
+      "override_cost_type": {},
+      "index": 18,
+      "name": "Star Radiant Chance",
+      "telescope_req": 19,
+      "prev_unlock_level": 5
+    },
+    {
+      "wiki_name": "Galactic Portal Multi",
+      "max_level": 20,
+      "scaling": 1.3,
+      "mode": "formula",
+      "base_cost": 425000000.0,
+      "cost_type": "Super Star",
+      "starting_level_offset": 0,
+      "rounding": "round",
+      "formula": "baseCost*(costScaling+n*0.01)^n",
+      "override_level": {},
+      "override_scaling": {},
+      "override_cost_type": {},
+      "index": 19,
+      "name": "Galactic Portal Multi",
+      "telescope_req": 20,
+      "prev_unlock_level": 5
+    },
+    {
+      "wiki_name": "Arcanist Mana Regen",
+      "max_level": 20,
+      "scaling": 1.3,
+      "mode": "formula",
+      "base_cost": 875000000.0,
+      "cost_type": "Super Star",
+      "starting_level_offset": 0,
+      "rounding": "round",
+      "formula": "baseCost*(costScaling+n*0.01)^n",
+      "override_level": {},
+      "override_scaling": {},
+      "override_cost_type": {},
+      "index": 20,
+      "name": "Arcanist Mana Regen",
+      "telescope_req": 21,
+      "prev_unlock_level": 5
+    },
+    {
+      "wiki_name": "Unlock Spell: Blue Giant",
+      "max_level": 1,
+      "scaling": 1.0,
+      "mode": "formula",
+      "base_cost": 10000000000.0,
+      "cost_type": "Super Star",
+      "starting_level_offset": 0,
+      "rounding": "round",
+      "formula": "baseCost*(costScaling+n*0.01)^n",
+      "override_level": {},
+      "override_scaling": {},
+      "override_cost_type": {},
+      "index": 21,
+      "name": "Unlock Spell: Blue Giant",
+      "telescope_req": 21,
+      "prev_unlock_level": 5
+    }
+  ],
+  "star_floors": {
+    "Aries": {
+      "A": {
+        "floor": 19,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      },
+      "B": {
+        "floor": 8,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      },
+      "C": {
+        "floor": 12,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      },
+      "D": {
+        "floor": 26,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      },
+      "E": {
+        "floor": 22,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      }
+    },
+    "Taurus": {
+      "A": {
+        "floor": 9,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      },
+      "B": {
+        "floor": 6,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      },
+      "C": {
+        "floor": 27,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      },
+      "D": {
+        "floor": 36,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      },
+      "E": {
+        "floor": 3,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      }
+    },
+    "Gemini": {
+      "A": {
+        "floor": 29,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      },
+      "B": {
+        "floor": 40,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      },
+      "C": {
+        "floor": 18,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      },
+      "D": {
+        "floor": 60,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      },
+      "E": {
+        "floor": 9,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      }
+    },
+    "Cancer": {
+      "A": {
+        "floor": 39,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      },
+      "B": {
+        "floor": 28,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      },
+      "C": {
+        "floor": 4,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      },
+      "D": {
+        "floor": 47,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      },
+      "E": {
+        "floor": 41,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      }
+    },
+    "Leo": {
+      "A": {
+        "floor": 43,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      },
+      "B": {
+        "floor": 58,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      },
+      "C": {
+        "floor": 5,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      },
+      "D": {
+        "floor": 13,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      },
+      "E": {
+        "floor": 26,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      }
+    },
+    "Virgo": {
+      "A": {
+        "floor": 17,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      },
+      "B": {
+        "floor": 23,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      },
+      "C": {
+        "floor": 58,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      },
+      "D": {
+        "floor": 41,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      },
+      "E": {
+        "floor": 12,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      }
+    },
+    "Libra": {
+      "A": {
+        "floor": 42,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      },
+      "B": {
+        "floor": 13,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      },
+      "C": {
+        "floor": 39,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      },
+      "D": {
+        "floor": 4,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      },
+      "E": {
+        "floor": 17,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      }
+    },
+    "Scorpio": {
+      "A": {
+        "floor": 27,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      },
+      "B": {
+        "floor": 59,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      },
+      "C": {
+        "floor": 44,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      },
+      "D": {
+        "floor": 21,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      },
+      "E": {
+        "floor": 36,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      }
+    },
+    "Sagittarius": {
+      "A": {
+        "floor": 59,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      },
+      "B": {
+        "floor": 17,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      },
+      "C": {
+        "floor": 21,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      },
+      "D": {
+        "floor": 7,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      },
+      "E": {
+        "floor": 46,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      }
+    },
+    "Capricorn": {
+      "A": {
+        "floor": 2,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      },
+      "B": {
+        "floor": 30,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      },
+      "C": {
+        "floor": 57,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      },
+      "D": {
+        "floor": 54,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      },
+      "E": {
+        "floor": 5,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      }
+    },
+    "Aquarius": {
+      "A": {
+        "floor": 12,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      },
+      "B": {
+        "floor": 51,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      },
+      "C": {
+        "floor": 34,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      },
+      "D": {
+        "floor": 17,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      },
+      "E": {
+        "floor": 29,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      }
+    },
+    "Pisces": {
+      "A": {
+        "floor": 60,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      },
+      "B": {
+        "floor": 50,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      },
+      "C": {
+        "floor": 46,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      },
+      "D": {
+        "floor": 53,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      },
+      "E": {
+        "floor": 55,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      }
+    },
+    "Ophiuchus": {
+      "A": {
+        "floor": 48,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      },
+      "B": {
+        "floor": 45,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      },
+      "C": {
+        "floor": 52,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      },
+      "D": {
+        "floor": 56,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      },
+      "E": {
+        "floor": 64,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      }
+    },
+    "Orion": {
+      "A": {
+        "floor": 65,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      },
+      "B": {
+        "floor": 67,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": true
+      },
+      "C": {
+        "floor": 69,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      },
+      "D": {
+        "floor": 73,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      },
+      "E": {
+        "floor": 75,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      }
+    },
+    "Hercules": {
+      "A": {
+        "floor": 68,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": true
+      },
+      "B": {
+        "floor": 73,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      },
+      "C": {
+        "floor": 76,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      },
+      "D": {
+        "floor": 78,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      },
+      "E": {
+        "floor": 83,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      }
+    },
+    "Draco": {
+      "A": {
+        "floor": 86,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      },
+      "B": {
+        "floor": 84,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      },
+      "C": {
+        "floor": 82,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": true
+      },
+      "D": {
+        "floor": 88,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      },
+      "E": {
+        "floor": 90,
+        "reduced_game_speed": true,
+        "reduced_bomb_recharge": false
+      }
+    },
+    "Cetus": {
+      "A": {
+        "floor": 95,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      },
+      "B": {
+        "floor": 94,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      },
+      "C": {
+        "floor": 91,
+        "reduced_game_speed": true,
+        "reduced_bomb_recharge": false
+      },
+      "D": {
+        "floor": 98,
+        "reduced_game_speed": true,
+        "reduced_bomb_recharge": false
+      },
+      "E": {
+        "floor": 99,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      }
+    },
+    "Phoenix": {
+      "A": {
+        "floor": 92,
+        "reduced_game_speed": true,
+        "reduced_bomb_recharge": false
+      },
+      "B": {
+        "floor": 97,
+        "reduced_game_speed": true,
+        "reduced_bomb_recharge": false
+      },
+      "C": {
+        "floor": 100,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      },
+      "D": {
+        "floor": 93,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      },
+      "E": {
+        "floor": 102,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      }
+    },
+    "Eridanus": {
+      "A": {
+        "floor": 105,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      },
+      "B": {
+        "floor": 106,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      },
+      "C": {
+        "floor": 110,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      },
+      "D": {
+        "floor": 113,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      },
+      "E": {
+        "floor": 115,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      }
+    },
+    "Lynx": {
+      "A": {
+        "floor": 121,
+        "reduced_game_speed": true,
+        "reduced_bomb_recharge": false
+      },
+      "B": {
+        "floor": 125,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": true
+      },
+      "C": {
+        "floor": 127,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      },
+      "D": {
+        "floor": 129,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      },
+      "E": {
+        "floor": 131,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      }
+    },
+    "Vulpecula": {
+      "A": {
+        "floor": 122,
+        "reduced_game_speed": true,
+        "reduced_bomb_recharge": false
+      },
+      "B": {
+        "floor": 124,
+        "reduced_game_speed": true,
+        "reduced_bomb_recharge": false
+      },
+      "C": {
+        "floor": 128,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      },
+      "D": {
+        "floor": 130,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      },
+      "E": {
+        "floor": 132,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      }
+    },
+    "Corvus": {
+      "A": {
+        "floor": 126,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": true
+      },
+      "B": {
+        "floor": 129,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      },
+      "C": {
+        "floor": 116,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      },
+      "D": {
+        "floor": 122,
+        "reduced_game_speed": true,
+        "reduced_bomb_recharge": false
+      },
+      "E": {
+        "floor": 105,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      }
+    },
+    "Hydra": {
+      "A": {
+        "floor": 129,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      },
+      "B": {
+        "floor": 114,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      },
+      "C": {
+        "floor": 107,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      },
+      "D": {
+        "floor": 109,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      },
+      "E": {
+        "floor": 128,
+        "reduced_game_speed": false,
+        "reduced_bomb_recharge": false
+      }
+    }
+  },
+  "black_hole": [
+    {
+      "level": 1,
+      "bonus": "Frogger Drone Enhancement (Unlocks Lootfrogs)"
+    },
+    {
+      "level": 2,
+      "bonus": "Leprechaun Pet Cap +2"
+    },
+    {
+      "level": 3,
+      "bonus": "Super Stonks Chance +2%"
+    },
+    {
+      "level": 4,
+      "bonus": "Unlock Item: Golden Strawberries"
+    },
+    {
+      "level": 5,
+      "bonus": "Galactic Floor Chance +3%"
+    },
+    {
+      "level": 6,
+      "bonus": "Golden Lootfrog Chance +2%"
+    },
+    {
+      "level": 7,
+      "bonus": "Draco and Orion Star Cap +5"
+    },
+    {
+      "level": 8,
+      "bonus": "Lootbug Banked Cap 1.20x"
+    },
+    {
+      "level": 9,
+      "bonus": "Bear Drone Cap +10"
+    },
+    {
+      "level": 10,
+      "bonus": "Tier 2 Dock Power +25%"
+    },
+    {
+      "level": 11,
+      "bonus": "Rainbow Void Portal Chance +5%"
+    },
+    {
+      "level": 12,
+      "bonus": "Mr Nibbles Pet Cap +2"
+    },
+    {
+      "level": 13,
+      "bonus": "Unlock Item: Golden Primal Meat"
+    },
+    {
+      "level": 14,
+      "bonus": "Gleaming Vein Chance +5%"
+    },
+    {
+      "level": 15,
+      "bonus": "Scorpio Star Cap +40"
+    },
+    {
+      "level": 16,
+      "bonus": "Unlock Bomb: Golden Veinmorpher"
+    },
+    {
+      "level": 17,
+      "bonus": "Ultra Stonks Chance +2%"
+    },
+    {
+      "level": 18,
+      "bonus": "Unlock Item: Golden Lollipop"
+    },
+    {
+      "level": 19,
+      "bonus": "Unlock Spell: Radiancy (Ob70)"
+    },
+    {
+      "level": 20,
+      "bonus": "Galactic Portal Chance +3%"
+    },
+    {
+      "level": 21,
+      "bonus": "Party Wizard Chance +3%"
+    },
+    {
+      "level": 22,
+      "bonus": "Unlock Spell: Prismism"
+    },
+    {
+      "level": 23,
+      "bonus": "Unlock Item: Golden Lasagna"
+    },
+    {
+      "level": 24,
+      "bonus": "Drone Exp Multi 1.30x"
+    },
+    {
+      "level": 25,
+      "bonus": "Void Portal Chance +7.50%"
+    },
+    {
+      "level": 26,
+      "bonus": "Wizard Loot Multi +10%"
+    },
+    {
+      "level": 27,
+      "bonus": "Mana Cap +35%, Mana Regen +15%"
+    },
+    {
+      "level": 28,
+      "bonus": "Unlock Spell: Party Fever"
+    },
+    {
+      "level": 29,
+      "bonus": "Infernal Card Multi +5%"
+    },
+    {
+      "level": 30,
+      "bonus": "Arcanist Spell Power +10%"
+    }
+  ]
+}
