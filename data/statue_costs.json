@@ -1,0 +1,1944 @@
+{
+  "schema_version": 1,
+  "source": "shminer.miraheze.org/wiki/Construct#Statues",
+  "fetched_at": 0.0,
+  "star_names": [
+    "Aries",
+    "Taurus",
+    "Gemini",
+    "Cancer",
+    "Leo",
+    "Virgo",
+    "Libra",
+    "Scorpio",
+    "Sagittarius",
+    "Capricorn",
+    "Aquarius",
+    "Pisces",
+    "Ophiuchus",
+    "Orion",
+    "Hercules",
+    "Draco",
+    "Cetus",
+    "Phoenix",
+    "Eridanus",
+    "Lynx",
+    "Vulpecula",
+    "Corvus",
+    "Hydra"
+  ],
+  "sets": {
+    "1": {
+      "normal": [
+        {
+          "step": 1,
+          "bars": [
+            {
+              "name": "Runite",
+              "amount": "10.00m"
+            }
+          ],
+          "veins": [
+            {
+              "name": "Stone Vein",
+              "amount": "500"
+            }
+          ],
+          "stars": [],
+          "gems": 300
+        },
+        {
+          "step": 2,
+          "bars": [
+            {
+              "name": "Topaz",
+              "amount": "14.50m"
+            }
+          ],
+          "veins": [
+            {
+              "name": "Magma Vein",
+              "amount": "650"
+            }
+          ],
+          "stars": [],
+          "gems": 400
+        },
+        {
+          "step": 3,
+          "bars": [
+            {
+              "name": "VR-ERROR",
+              "amount": "21.03m"
+            }
+          ],
+          "veins": [
+            {
+              "name": "Virtual Vein",
+              "amount": "845"
+            }
+          ],
+          "stars": [],
+          "gems": 500
+        },
+        {
+          "step": 4,
+          "bars": [
+            {
+              "name": "Singularity",
+              "amount": "30.49m"
+            }
+          ],
+          "veins": [
+            {
+              "name": "Space Vein",
+              "amount": "1.10k"
+            }
+          ],
+          "stars": [],
+          "gems": 600
+        },
+        {
+          "step": 5,
+          "bars": [
+            {
+              "name": "Elysium",
+              "amount": "44.21m"
+            }
+          ],
+          "veins": [
+            {
+              "name": "Cloud Vein",
+              "amount": "1.43k"
+            }
+          ],
+          "stars": [],
+          "gems": 700
+        },
+        {
+          "step": 6,
+          "bars": [
+            {
+              "name": "Cranium",
+              "amount": "64.10m"
+            }
+          ],
+          "veins": [
+            {
+              "name": "Atomic Vein",
+              "amount": "1.85k"
+            }
+          ],
+          "stars": [],
+          "gems": 800
+        },
+        {
+          "step": 7,
+          "bars": [
+            {
+              "name": "Mithril",
+              "amount": "92.94m"
+            }
+          ],
+          "veins": [
+            {
+              "name": "Stone Vein",
+              "amount": "2.41k"
+            }
+          ],
+          "stars": [],
+          "gems": 900
+        },
+        {
+          "step": 8,
+          "bars": [
+            {
+              "name": "VR-Amethyst",
+              "amount": "134.76m"
+            }
+          ],
+          "veins": [
+            {
+              "name": "Virtual Vein",
+              "amount": "3.13k"
+            }
+          ],
+          "stars": [],
+          "gems": 1000
+        },
+        {
+          "step": 9,
+          "bars": [
+            {
+              "name": "Beepboopium",
+              "amount": "195.41m"
+            }
+          ],
+          "veins": [
+            {
+              "name": "Atomic Vein",
+              "amount": "4.07k"
+            }
+          ],
+          "stars": [],
+          "gems": 1100
+        }
+      ],
+      "gilded": [
+        {
+          "step": 1,
+          "bars": [
+            {
+              "name": "Adamant",
+              "amount": "283.34m"
+            }
+          ],
+          "veins": [
+            {
+              "name": "Stone Vein",
+              "amount": "5.30k"
+            }
+          ],
+          "stars": [],
+          "gems": 1200
+        },
+        {
+          "step": 2,
+          "bars": [
+            {
+              "name": "Obsidian",
+              "amount": "410.85m"
+            }
+          ],
+          "veins": [
+            {
+              "name": "Magma Vein",
+              "amount": "6.88k"
+            }
+          ],
+          "stars": [],
+          "gems": 1300
+        },
+        {
+          "step": 3,
+          "bars": [
+            {
+              "name": "VR-Demonite",
+              "amount": "595.73m"
+            }
+          ],
+          "veins": [
+            {
+              "name": "Virtual Vein",
+              "amount": "8.96k"
+            }
+          ],
+          "stars": [],
+          "gems": 1400
+        },
+        {
+          "step": 4,
+          "bars": [
+            {
+              "name": "Meteorite",
+              "amount": "863.81m"
+            }
+          ],
+          "veins": [
+            {
+              "name": "Space Vein",
+              "amount": "11.63k"
+            }
+          ],
+          "stars": [],
+          "gems": 1500
+        },
+        {
+          "step": 5,
+          "bars": [
+            {
+              "name": "Angelite",
+              "amount": "1.25b"
+            }
+          ],
+          "veins": [
+            {
+              "name": "Cloud Vein",
+              "amount": "15.12k"
+            }
+          ],
+          "stars": [],
+          "gems": 1600
+        },
+        {
+          "step": 6,
+          "bars": [
+            {
+              "name": "Radion-73",
+              "amount": "1.82b"
+            }
+          ],
+          "veins": [
+            {
+              "name": "Atomic Vein",
+              "amount": "19.66k"
+            }
+          ],
+          "stars": [],
+          "gems": 1700
+        },
+        {
+          "step": 7,
+          "bars": [
+            {
+              "name": "Copper",
+              "amount": "2.63b"
+            }
+          ],
+          "veins": [
+            {
+              "name": "Stone Vein",
+              "amount": "25.55k"
+            }
+          ],
+          "stars": [],
+          "gems": 1800
+        },
+        {
+          "step": 8,
+          "bars": [
+            {
+              "name": "VR-Tin",
+              "amount": "3.82b"
+            }
+          ],
+          "veins": [
+            {
+              "name": "Virtual Vein",
+              "amount": "33.22k"
+            }
+          ],
+          "stars": [],
+          "gems": 1900
+        },
+        {
+          "step": 9,
+          "bars": [
+            {
+              "name": "Enemite",
+              "amount": "5.54b"
+            }
+          ],
+          "veins": [
+            {
+              "name": "Atomic Vein",
+              "amount": "43.19k"
+            }
+          ],
+          "stars": [],
+          "gems": 2000
+        }
+      ],
+      "platinized": [
+        {
+          "step": 1,
+          "bars": [
+            {
+              "name": "Tin",
+              "amount": "18t"
+            },
+            {
+              "name": "Copper",
+              "amount": "10.80t"
+            },
+            {
+              "name": "Mithril",
+              "amount": "7.20t"
+            },
+            {
+              "name": "Adamant",
+              "amount": "6.30t"
+            }
+          ],
+          "veins": [
+            {
+              "name": "Stone Vein",
+              "amount": "100.00k"
+            }
+          ],
+          "stars": [],
+          "gems": 2500
+        },
+        {
+          "step": 2,
+          "bars": [
+            {
+              "name": "Amethyst",
+              "amount": "7.80t"
+            },
+            {
+              "name": "Topaz",
+              "amount": "6.17t"
+            },
+            {
+              "name": "Obsidian",
+              "amount": "5.65t"
+            },
+            {
+              "name": "Demonite",
+              "amount": "4.50t"
+            }
+          ],
+          "veins": [
+            {
+              "name": "Magma Vein",
+              "amount": "150.00k"
+            }
+          ],
+          "stars": [],
+          "gems": 2750
+        },
+        {
+          "step": 3,
+          "bars": [
+            {
+              "name": "VR-Tin",
+              "amount": "6.80t"
+            },
+            {
+              "name": "VR-Amethyst",
+              "amount": "5.76t"
+            },
+            {
+              "name": "VR-Demonite",
+              "amount": "4.91t"
+            },
+            {
+              "name": "VR-ERROR",
+              "amount": "3.86t"
+            }
+          ],
+          "veins": [
+            {
+              "name": "Virtual Vein",
+              "amount": "200.00k"
+            }
+          ],
+          "stars": [],
+          "gems": 3000
+        },
+        {
+          "step": 4,
+          "bars": [
+            {
+              "name": "Lunarium",
+              "amount": "8.22t"
+            },
+            {
+              "name": "Earth-C-137",
+              "amount": "6.97t"
+            },
+            {
+              "name": "Meteorite",
+              "amount": "6t"
+            },
+            {
+              "name": "Singularity",
+              "amount": "5.22t"
+            }
+          ],
+          "veins": [
+            {
+              "name": "Space Vein",
+              "amount": "250.00k"
+            }
+          ],
+          "stars": [],
+          "gems": 3250
+        },
+        {
+          "step": 5,
+          "bars": [
+            {
+              "name": "Halium",
+              "amount": "6.36t"
+            },
+            {
+              "name": "Blasphemite",
+              "amount": "5.47t"
+            },
+            {
+              "name": "Angelite",
+              "amount": "4.92t"
+            },
+            {
+              "name": "Elysium",
+              "amount": "4.46t"
+            }
+          ],
+          "veins": [
+            {
+              "name": "Cloud Vein",
+              "amount": "325.00k"
+            }
+          ],
+          "stars": [],
+          "gems": 3500
+        },
+        {
+          "step": 6,
+          "bars": [
+            {
+              "name": "Enemite",
+              "amount": "4.90t"
+            },
+            {
+              "name": "Beepboopium",
+              "amount": "4.09t"
+            },
+            {
+              "name": "Radion-73",
+              "amount": "3.50t"
+            },
+            {
+              "name": "Cranium",
+              "amount": "3.02t"
+            }
+          ],
+          "veins": [
+            {
+              "name": "Atomic Vein",
+              "amount": "400.00k"
+            }
+          ],
+          "stars": [],
+          "gems": 3750
+        },
+        {
+          "step": 7,
+          "bars": [
+            {
+              "name": "Lapis",
+              "amount": "3.60t"
+            },
+            {
+              "name": "Quartz",
+              "amount": "3.19t"
+            },
+            {
+              "name": "Glacialite",
+              "amount": "2.85t"
+            },
+            {
+              "name": "Twinklestone",
+              "amount": "2.58t"
+            }
+          ],
+          "veins": [
+            {
+              "name": "Deepsea Vein",
+              "amount": "500.00k"
+            }
+          ],
+          "stars": [],
+          "gems": 4000
+        },
+        {
+          "step": 8,
+          "bars": [
+            {
+              "name": "Sandcasium",
+              "amount": "3.18t"
+            },
+            {
+              "name": "Clamite",
+              "amount": "2.92t"
+            },
+            {
+              "name": "Thunderstone",
+              "amount": "2.66t"
+            },
+            {
+              "name": "Crabrock",
+              "amount": "2.48t"
+            }
+          ],
+          "veins": [
+            {
+              "name": "Beach Vein",
+              "amount": "650.00k"
+            }
+          ],
+          "stars": [],
+          "gems": 4250
+        },
+        {
+          "step": 9,
+          "bars": [
+            {
+              "name": "Tin",
+              "amount": "10.00q"
+            },
+            {
+              "name": "Frostbite",
+              "amount": "3.47t"
+            },
+            {
+              "name": "Icebloom",
+              "amount": "3.33t"
+            },
+            {
+              "name": "Pinguinus",
+              "amount": "3.08t"
+            }
+          ],
+          "veins": [
+            {
+              "name": "Valley Vein",
+              "amount": "850.00k"
+            }
+          ],
+          "stars": [],
+          "gems": 4500
+        }
+      ]
+    },
+    "2": {
+      "normal": [
+        {
+          "step": 1,
+          "bars": [
+            {
+              "name": "Infernite",
+              "amount": "95t"
+            },
+            {
+              "name": "Blood-Onyx",
+              "amount": "65t"
+            },
+            {
+              "name": "Omeletite",
+              "amount": "25t"
+            },
+            {
+              "name": "Resinite",
+              "amount": "10t"
+            }
+          ],
+          "veins": [
+            {
+              "name": "Jurassic Vein",
+              "amount": "5.50m"
+            }
+          ],
+          "stars": [],
+          "gems": 4000
+        },
+        {
+          "step": 2,
+          "bars": [
+            {
+              "name": "Omeletite",
+              "amount": "125t"
+            },
+            {
+              "name": "Resinite",
+              "amount": "100t"
+            },
+            {
+              "name": "Impactium",
+              "amount": "85t"
+            },
+            {
+              "name": "Tricerastone",
+              "amount": "65t"
+            }
+          ],
+          "veins": [
+            {
+              "name": "Jurassic Vein",
+              "amount": "20m"
+            }
+          ],
+          "stars": [],
+          "gems": 4500
+        },
+        {
+          "step": 3,
+          "bars": [
+            {
+              "name": "Crabrock",
+              "amount": "200t"
+            },
+            {
+              "name": "Pinguinus",
+              "amount": "175t"
+            },
+            {
+              "name": "Duelysium",
+              "amount": "180t"
+            },
+            {
+              "name": "Arcusite",
+              "amount": "150t"
+            }
+          ],
+          "veins": [
+            {
+              "name": "Jurassic Vein",
+              "amount": "35m"
+            }
+          ],
+          "stars": [],
+          "gems": 5000
+        },
+        {
+          "step": 4,
+          "bars": [
+            {
+              "name": "Impactium",
+              "amount": "375t"
+            },
+            {
+              "name": "Tricerastone",
+              "amount": "275t"
+            },
+            {
+              "name": "Phalanxite",
+              "amount": "250t"
+            },
+            {
+              "name": "Guardium",
+              "amount": "225t"
+            }
+          ],
+          "veins": [
+            {
+              "name": "Roman Vein",
+              "amount": "50m"
+            }
+          ],
+          "stars": [],
+          "gems": 5500
+        },
+        {
+          "step": 5,
+          "bars": [
+            {
+              "name": "Duelysium",
+              "amount": "700t"
+            },
+            {
+              "name": "Phalanxite",
+              "amount": "550t"
+            },
+            {
+              "name": "Cognite",
+              "amount": "400t"
+            },
+            {
+              "name": "Telophite",
+              "amount": "350t"
+            }
+          ],
+          "veins": [
+            {
+              "name": "Roman Vein",
+              "amount": "75m"
+            }
+          ],
+          "stars": [],
+          "gems": 6000
+        },
+        {
+          "step": 6,
+          "bars": [
+            {
+              "name": "Resinite",
+              "amount": "950t"
+            },
+            {
+              "name": "Tricerastone",
+              "amount": "875t"
+            },
+            {
+              "name": "Steamstone",
+              "amount": "750t"
+            },
+            {
+              "name": "Equinine",
+              "amount": "650t"
+            }
+          ],
+          "veins": [
+            {
+              "name": "Roman Vein",
+              "amount": "125m"
+            }
+          ],
+          "stars": [],
+          "gems": 6500
+        },
+        {
+          "step": 7,
+          "bars": [
+            {
+              "name": "Infernite",
+              "amount": "1.25q"
+            },
+            {
+              "name": "Omeletite",
+              "amount": "1.15q"
+            },
+            {
+              "name": "Duelysium",
+              "amount": "950t"
+            },
+            {
+              "name": "Cognite",
+              "amount": "875t"
+            }
+          ],
+          "veins": [
+            {
+              "name": "Industrial Vein",
+              "amount": "185m"
+            }
+          ],
+          "stars": [],
+          "gems": 7000
+        },
+        {
+          "step": 8,
+          "bars": [
+            {
+              "name": "Blood-Onyx",
+              "amount": "1.85q"
+            },
+            {
+              "name": "Impactium",
+              "amount": "1.55q"
+            },
+            {
+              "name": "Guardium",
+              "amount": "1.35q"
+            },
+            {
+              "name": "Equinine",
+              "amount": "975t"
+            }
+          ],
+          "veins": [
+            {
+              "name": "Industrial Vein",
+              "amount": "245m"
+            }
+          ],
+          "stars": [],
+          "gems": 7500
+        },
+        {
+          "step": 9,
+          "bars": [
+            {
+              "name": "Cognite",
+              "amount": "3.33q"
+            },
+            {
+              "name": "Telophite",
+              "amount": "3.33q"
+            },
+            {
+              "name": "Steamstone",
+              "amount": "3.33q"
+            },
+            {
+              "name": "Equinine",
+              "amount": "3.33q"
+            }
+          ],
+          "veins": [
+            {
+              "name": "Industrial Vein",
+              "amount": "666m"
+            }
+          ],
+          "stars": [],
+          "gems": 8000
+        }
+      ],
+      "gilded": [
+        {
+          "step": 1,
+          "bars": [
+            {
+              "name": "Dynamite",
+              "amount": "129.95q"
+            },
+            {
+              "name": "Genevium",
+              "amount": "129.95q"
+            },
+            {
+              "name": "Manhattite",
+              "amount": "129.95q"
+            },
+            {
+              "name": "Rationium",
+              "amount": "129.95q"
+            }
+          ],
+          "veins": [
+            {
+              "name": "Warfront Vein",
+              "amount": "500m"
+            }
+          ],
+          "stars": [],
+          "gems": 10000
+        },
+        {
+          "step": 2,
+          "bars": [
+            {
+              "name": "Vaporium",
+              "amount": "825.50q"
+            },
+            {
+              "name": "Palmite",
+              "amount": "825.50q"
+            },
+            {
+              "name": "Duelysium",
+              "amount": "825.50q"
+            },
+            {
+              "name": "Arcusite",
+              "amount": "825.50q"
+            }
+          ],
+          "veins": [
+            {
+              "name": "Warfront Vein",
+              "amount": "750m"
+            }
+          ],
+          "stars": [],
+          "gems": 12500
+        },
+        {
+          "step": 3,
+          "bars": [
+            {
+              "name": "Infernite",
+              "amount": "8.75qi"
+            },
+            {
+              "name": "Cyrogem",
+              "amount": "8.75qi"
+            },
+            {
+              "name": "Genevium",
+              "amount": "8.75qi"
+            },
+            {
+              "name": "Rationium",
+              "amount": "8.75qi"
+            }
+          ],
+          "veins": [
+            {
+              "name": "Warfront Vein",
+              "amount": "1.1b"
+            }
+          ],
+          "stars": [],
+          "gems": 15000
+        },
+        {
+          "step": 4,
+          "bars": [
+            {
+              "name": "Tricerastone",
+              "amount": "50.80qi"
+            },
+            {
+              "name": "Guardium",
+              "amount": "45.75qi"
+            },
+            {
+              "name": "Vaporium",
+              "amount": "40.70qi"
+            },
+            {
+              "name": "Ransomite",
+              "amount": "35.65qi"
+            }
+          ],
+          "veins": [
+            {
+              "name": "Neon Vein",
+              "amount": "1.45b"
+            }
+          ],
+          "stars": [],
+          "gems": 17500
+        },
+        {
+          "step": 5,
+          "bars": [
+            {
+              "name": "Equinine",
+              "amount": "220.40qi"
+            },
+            {
+              "name": "Rationium",
+              "amount": "180.30qi"
+            },
+            {
+              "name": "Vaporium",
+              "amount": "160.20qi"
+            },
+            {
+              "name": "Palmite",
+              "amount": "140.10qi"
+            }
+          ],
+          "veins": [
+            {
+              "name": "Volcano Vein",
+              "amount": "2.05b"
+            }
+          ],
+          "stars": [],
+          "gems": 20000
+        },
+        {
+          "step": 6,
+          "bars": [
+            {
+              "name": "Phalanxite",
+              "amount": "645.90qi"
+            },
+            {
+              "name": "Steamstone",
+              "amount": "585.65qi"
+            },
+            {
+              "name": "Manhattite",
+              "amount": "465.40qi"
+            },
+            {
+              "name": "Ransomite",
+              "amount": "385.25qi"
+            }
+          ],
+          "veins": [
+            {
+              "name": "Roman Vein",
+              "amount": "2.35b"
+            }
+          ],
+          "stars": [],
+          "gems": 22500
+        },
+        {
+          "step": 7,
+          "bars": [
+            {
+              "name": "Cognite",
+              "amount": "1.65sx"
+            },
+            {
+              "name": "Steamstone",
+              "amount": "1.59sx"
+            },
+            {
+              "name": "Genevium",
+              "amount": "1.47sx"
+            },
+            {
+              "name": "Palmite",
+              "amount": "1.39sx"
+            }
+          ],
+          "veins": [
+            {
+              "name": "Industrial Vein",
+              "amount": "3.35b"
+            }
+          ],
+          "stars": [],
+          "gems": 25000
+        },
+        {
+          "step": 8,
+          "bars": [
+            {
+              "name": "Dynamite",
+              "amount": "3.65sx"
+            },
+            {
+              "name": "Genevium",
+              "amount": "3.29sx"
+            },
+            {
+              "name": "Manhattite",
+              "amount": "2.87sx"
+            },
+            {
+              "name": "Rationium",
+              "amount": "2.55sx"
+            }
+          ],
+          "veins": [
+            {
+              "name": "Warfront Vein",
+              "amount": "4.15b"
+            }
+          ],
+          "stars": [],
+          "gems": 27500
+        },
+        {
+          "step": 9,
+          "bars": [
+            {
+              "name": "Vaporium",
+              "amount": "9.99sx"
+            },
+            {
+              "name": "Palmite",
+              "amount": "9.99sx"
+            },
+            {
+              "name": "Ransomite",
+              "amount": "9.99sx"
+            },
+            {
+              "name": "MVPD-1988",
+              "amount": "9.99sx"
+            }
+          ],
+          "veins": [
+            {
+              "name": "Neon Vein",
+              "amount": "9.99b"
+            }
+          ],
+          "stars": [],
+          "gems": 30000
+        }
+      ],
+      "platinized": [
+        {
+          "step": 1,
+          "bars": [
+            {
+              "name": "Omeletite",
+              "amount": "149.99sx"
+            },
+            {
+              "name": "Arcusite",
+              "amount": "144.99sx"
+            },
+            {
+              "name": "Steamstone",
+              "amount": "139.99sx"
+            },
+            {
+              "name": "Rationium",
+              "amount": "134.99sx"
+            }
+          ],
+          "veins": [
+            {
+              "name": "Industrial Vein",
+              "amount": "24.99b"
+            }
+          ],
+          "stars": [],
+          "gems": 50000
+        },
+        {
+          "step": 2,
+          "bars": [
+            {
+              "name": "Guardium",
+              "amount": "439.99sx"
+            },
+            {
+              "name": "Cognite",
+              "amount": "389.99sx"
+            },
+            {
+              "name": "Manhattite",
+              "amount": "449.99sx"
+            },
+            {
+              "name": "Palmite",
+              "amount": "374.99sx"
+            }
+          ],
+          "veins": [
+            {
+              "name": "Warfront Vein",
+              "amount": "54.99b"
+            }
+          ],
+          "stars": [],
+          "gems": 65000
+        },
+        {
+          "step": 3,
+          "bars": [
+            {
+              "name": "Duelysium",
+              "amount": "1.21sp"
+            },
+            {
+              "name": "Steamstone",
+              "amount": "1.15sp"
+            },
+            {
+              "name": "Rationium",
+              "amount": "1.09sp"
+            },
+            {
+              "name": "Vaporium",
+              "amount": "1.04sp"
+            }
+          ],
+          "veins": [
+            {
+              "name": "Neon Vein",
+              "amount": "135.99b"
+            }
+          ],
+          "stars": [],
+          "gems": 80000
+        },
+        {
+          "step": 4,
+          "bars": [
+            {
+              "name": "Pinnaclite",
+              "amount": "15.62sp"
+            },
+            {
+              "name": "Resinite",
+              "amount": "4.52sp"
+            },
+            {
+              "name": "Genevium",
+              "amount": "3.42sp"
+            },
+            {
+              "name": "Ransomite",
+              "amount": "3.22sp"
+            }
+          ],
+          "veins": [
+            {
+              "name": "Jurassic Vein",
+              "amount": "265.99b"
+            }
+          ],
+          "stars": [],
+          "gems": 95000
+        },
+        {
+          "step": 5,
+          "bars": [
+            {
+              "name": "Carnivorian",
+              "amount": "82.42sp"
+            },
+            {
+              "name": "Cognite",
+              "amount": "16.06sp"
+            },
+            {
+              "name": "Dynamite",
+              "amount": "14.96sp"
+            },
+            {
+              "name": "Vaporium",
+              "amount": "12.96sp"
+            }
+          ],
+          "veins": [
+            {
+              "name": "Industrial Vein",
+              "amount": "415.96b"
+            }
+          ],
+          "stars": [],
+          "gems": 110000
+        },
+        {
+          "step": 6,
+          "bars": [
+            {
+              "name": "Demonite",
+              "amount": "6.66oc"
+            },
+            {
+              "name": "VR-Demonite",
+              "amount": "6.66oc"
+            },
+            {
+              "name": "Steamstone",
+              "amount": "66.66sp"
+            },
+            {
+              "name": "Ransomite",
+              "amount": "66.66sp"
+            }
+          ],
+          "veins": [
+            {
+              "name": "Warfront Vein",
+              "amount": "666.66b"
+            }
+          ],
+          "stars": [],
+          "gems": 125000
+        },
+        {
+          "step": 7,
+          "bars": [
+            {
+              "name": "Beepboopium",
+              "amount": "13.37oc"
+            },
+            {
+              "name": "Pinguinus",
+              "amount": "777.77sp"
+            },
+            {
+              "name": "Macawrock",
+              "amount": "555.55sp"
+            },
+            {
+              "name": "Equinine",
+              "amount": "123.45sp"
+            }
+          ],
+          "veins": [
+            {
+              "name": "Volcano Vein",
+              "amount": "777.77b"
+            }
+          ],
+          "stars": [],
+          "gems": 140000
+        },
+        {
+          "step": 8,
+          "bars": [
+            {
+              "name": "Vaporium",
+              "amount": "555.55sp"
+            },
+            {
+              "name": "Palmite",
+              "amount": "444.44sp"
+            },
+            {
+              "name": "Ransomite",
+              "amount": "333.33sp"
+            },
+            {
+              "name": "MVPD-1988",
+              "amount": "222.22sp"
+            }
+          ],
+          "veins": [
+            {
+              "name": "Neon Vein",
+              "amount": "888.88b"
+            }
+          ],
+          "stars": [],
+          "gems": 155000
+        },
+        {
+          "step": 9,
+          "bars": [
+            {
+              "name": "Tricerastone",
+              "amount": "1.23oc"
+            },
+            {
+              "name": "Guardium",
+              "amount": "1.23oc"
+            },
+            {
+              "name": "Equinine",
+              "amount": "1.23oc"
+            },
+            {
+              "name": "Rationium",
+              "amount": "1.23oc"
+            }
+          ],
+          "veins": [
+            {
+              "name": "Neon Vein",
+              "amount": "1.25t"
+            }
+          ],
+          "stars": [],
+          "gems": 170000
+        }
+      ]
+    },
+    "3": {
+      "normal": [
+        {
+          "step": 1,
+          "bars": [
+            {
+              "name": "Chronite",
+              "amount": "95oc"
+            },
+            {
+              "name": "Hattium",
+              "amount": "75oc"
+            },
+            {
+              "name": "Pishalvite",
+              "amount": "55oc"
+            }
+          ],
+          "veins": [
+            {
+              "name": "Wonderland Vein",
+              "amount": "55t"
+            }
+          ],
+          "stars": [
+            {
+              "name": "Sagittarius",
+              "amount": "1t"
+            }
+          ],
+          "gems": 500000
+        },
+        {
+          "step": 2,
+          "bars": [
+            {
+              "name": "Pishalvite",
+              "amount": "755oc"
+            },
+            {
+              "name": "Teatimium",
+              "amount": "725oc"
+            },
+            {
+              "name": "Rumium",
+              "amount": "625oc"
+            }
+          ],
+          "veins": [
+            {
+              "name": "Wonderland Vein",
+              "amount": "195t"
+            }
+          ],
+          "stars": [
+            {
+              "name": "Cetus",
+              "amount": "3.1t"
+            }
+          ],
+          "gems": 750000
+        },
+        {
+          "step": 3,
+          "bars": [
+            {
+              "name": "Rumium",
+              "amount": "8.75no"
+            },
+            {
+              "name": "Anchorium",
+              "amount": "7.45no"
+            },
+            {
+              "name": "Mateyum",
+              "amount": "5.95no"
+            }
+          ],
+          "veins": [
+            {
+              "name": "Wonderland Vein",
+              "amount": "825t"
+            }
+          ],
+          "stars": [
+            {
+              "name": "Sagittarius",
+              "amount": "6t"
+            }
+          ],
+          "gems": 1000000
+        },
+        {
+          "step": 4,
+          "bars": [
+            {
+              "name": "Hattium",
+              "amount": "375no"
+            },
+            {
+              "name": "Anchorium",
+              "amount": "275no"
+            },
+            {
+              "name": "Hookite",
+              "amount": "250no"
+            }
+          ],
+          "veins": [
+            {
+              "name": "Pirate Vein",
+              "amount": "2q"
+            }
+          ],
+          "stars": [
+            {
+              "name": "Hercules",
+              "amount": "18t"
+            }
+          ],
+          "gems": 1250000
+        },
+        {
+          "step": 5,
+          "bars": [
+            {
+              "name": "Pishalvite",
+              "amount": "2.85dc"
+            },
+            {
+              "name": "Rumium",
+              "amount": "2.65dc"
+            },
+            {
+              "name": "Carpetite",
+              "amount": "2.45dc"
+            }
+          ],
+          "veins": [
+            {
+              "name": "Pirate Vein",
+              "amount": "4.45q"
+            }
+          ],
+          "stars": [
+            {
+              "name": "Ophiuchus",
+              "amount": "35t"
+            }
+          ],
+          "gems": 1500000
+        },
+        {
+          "step": 6,
+          "bars": [
+            {
+              "name": "Anchorium",
+              "amount": "32.2dc"
+            },
+            {
+              "name": "Mateyum",
+              "amount": "28.7dc"
+            },
+            {
+              "name": "Carpetite",
+              "amount": "24.9dc"
+            }
+          ],
+          "veins": [
+            {
+              "name": "Pirate Vein",
+              "amount": "10.3q"
+            }
+          ],
+          "stars": [
+            {
+              "name": "Eridanus",
+              "amount": "5t"
+            }
+          ],
+          "gems": 1750000
+        },
+        {
+          "step": 7,
+          "bars": [
+            {
+              "name": "Mateyum",
+              "amount": "315dc"
+            },
+            {
+              "name": "Carpetite",
+              "amount": "275dc"
+            },
+            {
+              "name": "Djinnium",
+              "amount": "245dc"
+            }
+          ],
+          "veins": [
+            {
+              "name": "Arabian Vein",
+              "amount": "18.3q"
+            }
+          ],
+          "stars": [
+            {
+              "name": "Cetus",
+              "amount": "155t"
+            }
+          ],
+          "gems": 2000000
+        },
+        {
+          "step": 8,
+          "bars": [
+            {
+              "name": "Carpetite",
+              "amount": "8.88udc"
+            },
+            {
+              "name": "Djinnium",
+              "amount": "8.88udc"
+            },
+            {
+              "name": "Sinbadium",
+              "amount": "8.88udc"
+            }
+          ],
+          "veins": [
+            {
+              "name": "Arabian Vein",
+              "amount": "27.6q"
+            }
+          ],
+          "stars": [
+            {
+              "name": "Draco",
+              "amount": "275t"
+            }
+          ],
+          "gems": 2250000
+        },
+        {
+          "step": 9,
+          "bars": [
+            {
+              "name": "Djinnium",
+              "amount": "99.9udc"
+            },
+            {
+              "name": "Sinbadium",
+              "amount": "99.9udc"
+            },
+            {
+              "name": "Turbanite",
+              "amount": "99.9udc"
+            }
+          ],
+          "veins": [
+            {
+              "name": "Arabian Vein",
+              "amount": "35.5q"
+            }
+          ],
+          "stars": [
+            {
+              "name": "Eridanus",
+              "amount": "399t"
+            }
+          ],
+          "gems": 2500000
+        }
+      ],
+      "gilded": [
+        {
+          "step": 1,
+          "bars": [
+            {
+              "name": "Mateyum",
+              "amount": "50tdc"
+            },
+            {
+              "name": "Sinbadium",
+              "amount": "30tdc"
+            },
+            {
+              "name": "Carriagum",
+              "amount": "200ddc"
+            }
+          ],
+          "veins": [
+            {
+              "name": "Enchanted Vein",
+              "amount": "2qi"
+            }
+          ],
+          "stars": [
+            {
+              "name": "Eridanus",
+              "amount": "475t"
+            }
+          ],
+          "gems": 2000000
+        },
+        {
+          "step": 2,
+          "bars": [
+            {
+              "name": "Crystal-Rose",
+              "amount": "3tdc"
+            },
+            {
+              "name": "Frogstone",
+              "amount": "2.5tdc"
+            },
+            {
+              "name": "Jellystone",
+              "amount": "2tdc"
+            }
+          ],
+          "veins": [
+            {
+              "name": "Enchanted Vein",
+              "amount": "20qi"
+            }
+          ],
+          "stars": [
+            {
+              "name": "Lynx",
+              "amount": "800t"
+            }
+          ],
+          "gems": 4000000
+        },
+        {
+          "step": 3,
+          "bars": [
+            {
+              "name": "Lollipopite",
+              "amount": "27tdc"
+            },
+            {
+              "name": "Mintium",
+              "amount": "23tdc"
+            },
+            {
+              "name": "Neopolium",
+              "amount": "18tdc"
+            }
+          ],
+          "veins": [
+            {
+              "name": "Candyland Vein",
+              "amount": "250qi"
+            }
+          ],
+          "stars": [
+            {
+              "name": "Vulpecula",
+              "amount": "1.5q"
+            }
+          ],
+          "gems": 6000000
+        },
+        {
+          "step": 4,
+          "bars": [
+            {
+              "name": "Carpetite",
+              "amount": "70qadc"
+            },
+            {
+              "name": "Carriagum",
+              "amount": "210tdc"
+            },
+            {
+              "name": "Slipperite",
+              "amount": "180tdc"
+            }
+          ],
+          "veins": [
+            {
+              "name": "Candyland Vein",
+              "amount": "1.5sx"
+            }
+          ],
+          "stars": [
+            {
+              "name": "Eridanus",
+              "amount": "4q"
+            }
+          ],
+          "gems": 8000000
+        },
+        {
+          "step": 5,
+          "bars": [
+            {
+              "name": "Crystal-Rose",
+              "amount": "40qadc"
+            },
+            {
+              "name": "Frogstone",
+              "amount": "35qadc"
+            },
+            {
+              "name": "Jellystone",
+              "amount": "30qadc"
+            }
+          ],
+          "veins": [
+            {
+              "name": "Enchanted Vein",
+              "amount": "10sx"
+            }
+          ],
+          "stars": [
+            {
+              "name": "Orion",
+              "amount": "15q"
+            }
+          ],
+          "gems": 10000000
+        },
+        {
+          "step": 6,
+          "bars": [
+            {
+              "name": "Chronite",
+              "amount": "10qidc"
+            },
+            {
+              "name": "Slipperite",
+              "amount": "300qadc"
+            },
+            {
+              "name": "Mintium",
+              "amount": "270qadc"
+            }
+          ],
+          "veins": [
+            {
+              "name": "Wonderland Vein",
+              "amount": "150sx"
+            }
+          ],
+          "stars": [
+            {
+              "name": "Lynx",
+              "amount": "25q"
+            }
+          ],
+          "gems": 12000000
+        },
+        {
+          "step": 7,
+          "bars": [
+            {
+              "name": "Carriagum",
+              "amount": "2.5qidc"
+            },
+            {
+              "name": "Lollipopite",
+              "amount": "2.3qidc"
+            },
+            {
+              "name": "Neopolium",
+              "amount": "2.1qidc"
+            }
+          ],
+          "veins": [
+            {
+              "name": "Candyland Vein",
+              "amount": "200sx"
+            }
+          ],
+          "stars": [
+            {
+              "name": "Vulpecula",
+              "amount": "60q"
+            }
+          ],
+          "gems": 14000000
+        },
+        {
+          "step": 8,
+          "bars": [
+            {
+              "name": "Frogstone",
+              "amount": "475qidc"
+            },
+            {
+              "name": "Jellystone",
+              "amount": "450qidc"
+            },
+            {
+              "name": "Crystal-Rose",
+              "amount": "425qidc"
+            }
+          ],
+          "veins": [
+            {
+              "name": "Arabian Vein",
+              "amount": "1sp"
+            }
+          ],
+          "stars": [
+            {
+              "name": "Phoenix",
+              "amount": "150q"
+            }
+          ],
+          "gems": 16000000
+        },
+        {
+          "step": 9,
+          "bars": [
+            {
+              "name": "Turbanite",
+              "amount": "5sxdc"
+            },
+            {
+              "name": "Slipperite",
+              "amount": "4.5sxdc"
+            },
+            {
+              "name": "Neopolium",
+              "amount": "4sxdc"
+            }
+          ],
+          "veins": [
+            {
+              "name": "Enchanted Vein",
+              "amount": "3sp"
+            }
+          ],
+          "stars": [
+            {
+              "name": "Lynx",
+              "amount": "350q"
+            }
+          ],
+          "gems": 18000000
+        }
+      ]
+    }
+  }
+}

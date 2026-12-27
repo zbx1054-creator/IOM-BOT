@@ -24,6 +24,7 @@ from ..widgets.param_dialog import PARAM_SCRIPTS, IntervalDialog, ScriptParamDia
 _SIDE_MIN_W = 900
 
 DESCRIPTIONS = {
+    "Construct": "自动建造雕像",
     "AutoFarm": "自动刷矿 / 矿脉",
     "Card": "抽卡牌",
     "Store": "免费礼包领取",

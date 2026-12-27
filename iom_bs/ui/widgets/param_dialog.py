@@ -12,9 +12,10 @@ from PySide6.QtWidgets import (
 from ...config import BOMB_NAMES, EVENT_MODE_LABELS, EVENT_MODES
 from ..theme import THEME
 from .autofarm_dialog import AutoFarmParamWidget
+from .construct_dialog import ConstructParamWidget
 
 # 带 ⚙ 参数窗的脚本（Store 的 min_fill 仅在 config.json 里改）
-PARAM_SCRIPTS = ("AutoFarm", "Bomb", "Drone", "Obelisk", "Lootbug", "Event", "Codes")
+PARAM_SCRIPTS = ("Construct", "AutoFarm", "Bomb", "Drone", "Obelisk", "Lootbug", "Event", "Codes")
 BOMB_QUEUE_MAX = 30
 INTERVAL_MIN_SECONDS = 5
 
@@ -432,6 +433,12 @@ class ScriptParamDialog(_BaseDialog):
         self._autofarm_editor = AutoFarmParamWidget(self._item, self)
         self._root.addWidget(self._autofarm_editor, 1)
 
+    def _build_construct(self):
+        self.setMinimumWidth(580)
+        self.resize(620, 560)
+        self._construct_editor = ConstructParamWidget(self._item, self)
+        self._root.addWidget(self._construct_editor, 1)
+
     # ---- 写回
 
     def apply(self):
@@ -449,3 +456,5 @@ class ScriptParamDialog(_BaseDialog):
             self._item["queue"] = self._bomb_editor.queue()
         if hasattr(self, "_autofarm_editor"):
             self._item.update(self._autofarm_editor.to_config_updates())
+        if hasattr(self, "_construct_editor"):
+            self._item.update(self._construct_editor.to_config_updates())

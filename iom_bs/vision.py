@@ -16,11 +16,11 @@ import cv2
 import numpy as np
 
 from .config import (
-    ARCANIST_ITEM, AUTOFARM_ITEM, CODES_ITEM, ITEM_NAMES, TEMPLATE_DIR,
+    ARCANIST_ITEM, AUTOFARM_ITEM, CODES_ITEM, CONSTRUCT_ITEM, ITEM_NAMES, TEMPLATE_DIR,
 )
 
 # 数字/计数/活动 UI 常量
-NO_TEMPLATE_ITEMS = {AUTOFARM_ITEM, "Card", "Store", "Lootbug", "Founder&Lootfrog", "Bomb",
+NO_TEMPLATE_ITEMS = {CONSTRUCT_ITEM, AUTOFARM_ITEM, "Card", "Store", "Lootbug", "Founder&Lootfrog", "Bomb",
                      "Obelisk", "Event", "Arcanist", CODES_ITEM}
 SUPPORTED_EXT = (".png", ".jpg", ".jpeg", ".bmp")
 
@@ -134,6 +134,7 @@ def _fixed_geometry():
         ARCANIST_ITEM: {"action": "essence_balance", "cooldown": 0.0},
         CODES_ITEM: {"action": "codes_redeem", "cooldown": 0.0},
         AUTOFARM_ITEM: {"action": "auto_farm", "cooldown": 0.0},
+        CONSTRUCT_ITEM: {"action": "construct_statue", "cooldown": 0.0},
     }
 
 
@@ -185,6 +186,11 @@ def build_geometry(cfg):
     items[AUTOFARM_ITEM]["vein_golden_chance"] = float(af.get("vein_golden_chance", 0.0) or 0.0)
     items[AUTOFARM_ITEM]["drone_presets"] = copy.deepcopy(af.get("drone_presets") or {})
     items[AUTOFARM_ITEM]["finish_default"] = copy.deepcopy(af.get("finish_default") or {})
+    con = scripts.get(CONSTRUCT_ITEM) or {}
+    items[CONSTRUCT_ITEM]["target_stage"] = str(con.get("target_stage") or "normal")
+    items[CONSTRUCT_ITEM]["target_count"] = max(1, min(9, int(con.get("target_count", 9) or 9)))
+    items[CONSTRUCT_ITEM]["max_hours"] = max(0.0, float(con.get("max_hours", 0.0) or 0.0))
+    items[CONSTRUCT_ITEM]["wiki_refresh_hours"] = int(con.get("wiki_refresh_hours", 24) or 24)
     return {"items": items}
 
 
@@ -804,8 +810,34 @@ MINECART_ROW_H = 40
 MINECART_VEIN_ROW_START = 6                    # 公文包页前 6 行为 Chests/Points，第 6..26 行为 21 种 Vein
 MINECART_ORE_NAME_X = (120, 355)
 MINECART_ORE_VAL_X = (405, 570)
+MINECART_BAR_VAL_X = (620, 820)                # 矿车 World 1..4 页右列 Bar 持有量（实测）
 MINECART_VEIN_NAME_X = (120, 430)
 MINECART_VEIN_VAL_X = (485, 740)
+MINECART_STAR_TAB_IDX = 5                      # Tab 6 (x=855, y=200) 星星页（单屏无滚动）
+MINECART_STAR_ROW_START = 1                    # Row 0 = Super Stars；Row 1..23 = 23 颗星
+MINECART_STAR_NAME_X = (120, 350)
+MINECART_STAR_VAL_X = (395, 640)
+
+# 主界面顶部钻石数字区（零切页直读，3× 放大 RapidOCR，实测 100% 命中）
+TOP_GEMS_BOX = (585, 48, 792, 90)
+
+# Craft 合成页（基准 1080×1920，见 docs/UI元素表/16-Craft.md）
+CRAFT_MENU_POS = (539, 1816)
+CRAFT_ENTRY_POS = (200, 1117)
+CRAFT_MAX_POS = (504, 1723)
+CRAFT_MAX_BOX = (458, 1680, 550, 1756)         # 选中态亮绿
+CRAFT_MAX_GREEN_MIN = 0.25
+CRAFT_ALL_POS = (770, 1723)
+CRAFT_ALL_BOX = (664, 1680, 874, 1756)         # 首击变橙、二击合成
+CRAFT_ALL_COLOR_MIN = 0.25
+
+# Construct → Statues 建造页（基准 1080×1920，实测 + 用户确认亮红与暗红同坐标）
+CONSTRUCT_MENU_POS = (539, 1816)
+CONSTRUCT_ENTRY_POS = (600, 657)
+CONSTRUCT_STATUES_POS = (540, 1673)
+STATUE_ACTION_POS = (850, 1437)
+STATUE_ACTION_BOX = (750, 1378, 950, 1496)     # 暗红不可点 0.000 / 亮红可点 >= 0.30
+STATUE_ACTION_RED_MIN = 0.30
 
 # Drone Suits 子页（见 docs/UI元素表/02-Drone.md 02.1）
 DRONE_MENU_POS = (539, 1816)

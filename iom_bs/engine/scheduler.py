@@ -34,7 +34,7 @@ from .recognizers import Recognizer
 from .recovery import Recovery
 from .scripts import (
     ArcanistScriptMixin, AutoFarmScriptMixin, BombScriptMixin, CardScriptMixin,
-    CodesScriptMixin, DroneScriptMixin, EventScriptMixin,
+    CodesScriptMixin, ConstructScriptMixin, DroneScriptMixin, EventScriptMixin,
     FounderLootfrogScriptMixin, GameActionsMixin, LootbugScriptMixin,
     ObeliskScriptMixin, SequenceScriptMixin, StoreScriptMixin,
 )
@@ -74,6 +74,7 @@ class Engine(
     EventScriptMixin,
     ArcanistScriptMixin,
     CodesScriptMixin,
+    ConstructScriptMixin,
     AutoFarmScriptMixin,
     GameActionsMixin,
     BombScriptMixin,
@@ -121,6 +122,8 @@ class Engine(
         self._codes_ready_at = 0.0
         # 游戏 JSON 轮前导出闸门时间；启动时从 logs\game-stats.json 恢复，重启续期
         self._game_json_ready_at = 0.0
+        # 本轮是否由 Construct 托管刷矿（True 时同轮 AutoFarm 自动跳过手动队列）
+        self._construct_owns_farm_round = False
         # gift 模式拾取成功后的沉寂截止时间；每次开始运行（新 Engine）清零
         self._gift_ready_at = 0.0
         self._cur_name = None
@@ -507,7 +510,7 @@ class Engine(
         action = str(item.get("action", "")).lower()
         if action in ("grid_click", "bomb_grid", "event_farm",
                       "clear_card_popups", "essence_balance", "codes_redeem",
-                      "auto_farm"):
+                      "auto_farm", "construct_statue"):
             return True
         return (templates.get(item.get("trigger") or name) is not None
                 or bool(item.get("trigger_pos")))
@@ -1101,6 +1104,7 @@ class Engine(
         """一轮真正开始：重置轮起点，并清掉上一轮和空档的冻结计数。"""
         state.round_started = time.monotonic()
         self._recovery.reset_freeze()
+        self._construct_owns_farm_round = False
         self._cur_name = None
         self._clear_gap(phase="main", last_error="",
                         rounds_completed=state.rounds,
@@ -1338,7 +1342,7 @@ class Engine(
         trigger_pos = item.get("trigger_pos")
         if (action not in ("grid_click", "bomb_grid", "event_farm",
                            "clear_card_popups", "essence_balance",
-                           "codes_redeem", "auto_farm")
+                           "codes_redeem", "auto_farm", "construct_statue")
                 and trigger is None and not trigger_pos):
             return None, {"status": "not_ready", "attempted": False}
 
@@ -1370,6 +1374,9 @@ class Engine(
             return self._run_codes_action(name, item, last_run, done)
         if action == "auto_farm":
             return self._run_autofarm_action(name, item, last_run, done)
+        if action == "construct_statue":
+            return self._run_construct_action(name, item, last_run, done,
+                                              frame=frame)
         return None
 
     def _locate_action_target(self, name, item, frame, trigger_pos, threshold):

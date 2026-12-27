@@ -43,6 +43,8 @@ _NUM_SUFFIXES = (
     "dc", "udc", "ddc", "tdc", "qdc", "qidc", "sxdc", "spdc", "ocdc", "nodc",
 )
 _SUFFIX_MULT = {suf: 1000.0 ** (i + 1) for i, suf in enumerate(_NUM_SUFFIXES)}
+# Wiki W4 Gilded 表使用 qadc 作为 10^45（与 qdc 等价）
+_SUFFIX_MULT["qadc"] = 1000.0 ** 15
 _NUM_RE = re.compile(
     r"^\s*([+-]?\d+(?:\.\d+)?)\s*(?:[eE]\+?(\d+)|([a-zA-Z]+))?\s*$"
 )

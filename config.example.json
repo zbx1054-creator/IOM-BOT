@@ -40,6 +40,7 @@
   },
   "scripts": {
     "main_order": [
+      "Construct",
       "AutoFarm",
       "Card",
       "Store",
@@ -55,6 +56,13 @@
       "Codes"
     ],
     "items": {
+      "Construct": {
+        "enabled": false,
+        "target_stage": "normal",
+        "target_count": 9,
+        "max_hours": 0.0,
+        "wiki_refresh_hours": 24
+      },
       "AutoFarm": {
         "enabled": false,
         "queue": [],

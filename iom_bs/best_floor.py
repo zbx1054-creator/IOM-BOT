@@ -133,6 +133,8 @@ class FarmRecommendation:
     recommended_bomb: str        # "Bomb Of Plenty (G)" | "Transmuter Bomb (G)" | "Veinmorpher (G)"
     top5: tuple                  # ((floor, relative_value), ...)
     veins_per_hour: float | None = None
+    ores_per_hour: float | None = None
+    bars_per_hour: float | None = None
     can_oneshot: bool = True
     warning: str = ""
 
@@ -391,14 +393,54 @@ def calc_best_ore(stats: dict, ore_name: str, *, show_w4: bool = False,
     chosen = void_rows if use_void else base_rows
     denom = (x35 if use_void else x34) or 1.0
     best_floor = chosen[0][0] if chosen else None
+    top1_oph = chosen[0][1] if chosen else 0.0
+    bar_out_multi = max(1.0, _num(stats, "bar_output_multi", 1.0))
+    # y70 / y71 已包含炸弹倍率、金矿转化、免费/多倍合成期望与单次矿锭消耗 v36；
+    # 除以基础矿倍率 y67 即为「每 1 份基础原矿产出期望对应的矿锭数」，再乘 bar_output_multi
+    best_bar_factor = max(y70, y71) / max(y67, 1e-9) * bar_out_multi
+    est_bph = top1_oph * best_bar_factor if top1_oph > 0.0 else 0.0
     top5 = tuple((f, val / denom) for f, val in chosen[:5])
     oneshot = _can_oneshot_ore(stats, ore)
-    warn = "" if oneshot else "当前炸弹无法 100% 一发秒杀 %s" % ore_name
+    warn = "" if oneshot else "当前炸弹无法 100%% 一发秒杀 %s" % ore_name
     return FarmRecommendation(
         kind="ore", name=ore_name, unlocked=best_floor is not None,
         best_floor=best_floor, use_void=use_void, recommended_bomb=bomb,
-        top5=top5, can_oneshot=oneshot, warning=warn,
+        top5=top5, ores_per_hour=top1_oph, bars_per_hour=est_bph,
+        can_oneshot=oneshot, warning=warn,
     )
+
+
+def estimate_raw_ore_for_bars(stats: dict, ore_name: str, missing_bars: float, *,
+                              safety_buffer: float = 1.15,
+                              data_path: str = BEST_FLOOR_DATA_PATH) -> float:
+    """将缺少的矿锭（Bar）按当前账号合成期望反推为所需原矿（Ore），默认加 +15% 余量。"""
+    need = float(missing_bars or 0.0)
+    if need <= 0.0:
+        return 0.0
+    data = load_best_floor_data(data_path)
+    ore = data["ores_by_name"].get(ore_name)
+    base_cost = float(ore["base_cost"]) if ore is not None else 10.0
+    v36 = max(1e-9, base_cost * _num(stats, "bar_craft_cost_multi", 1.0))
+    v37 = min(_pct(stats, "free_craft_chance"), 0.999999)
+    v38 = _raw_pct(stats, "double_craft_chance")
+    v39 = _raw_pct(stats, "triple_craft_chance")
+    v40 = _raw_pct(stats, "craft_5x_chance")
+    v41 = _raw_pct(stats, "craft_10x_chance")
+    v42 = _raw_pct(stats, "craft_20x_chance")
+    v43 = _raw_pct(stats, "craft_100x_chance")
+    y69 = (
+        (1.0 / (1.0 - v37))
+        * (1.0 + min(v38, 1.0) * 1.0)
+        * (1.0 + min(v39, 1.0) * 2.0)
+        * (1.0 + min(v40, 1.0) * 4.0)
+        * (1.0 + min(v41, 1.0) * 9.0)
+        * (1.0 + min(v42, 1.0) * 19.0)
+        * (1.0 + min(v43, 1.0) * 99.0)
+    )
+    bar_out = max(1.0, _num(stats, "bar_output_multi", 1.0))
+    bars_per_ore = (y69 * bar_out) / v36
+    buf = max(1.0, float(safety_buffer or 1.0))
+    return (need / max(bars_per_ore, 1e-12)) * buf
 
 
 def calc_best_vein(stats: dict, vein_name: str, *,

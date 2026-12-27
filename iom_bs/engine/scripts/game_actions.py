@@ -17,7 +17,10 @@ from ...game_json import (
     validate_game_stats_payload, write_windows_clipboard,
 )
 from ...vision import (
-    BOMB_AUTO_POS, BOMB_PANEL_TOGGLE_POS, DRONE_ENTRY_POS, DRONE_MENU_POS,
+    BOMB_AUTO_POS, BOMB_PANEL_TOGGLE_POS,
+    CONSTRUCT_ENTRY_POS, CONSTRUCT_MENU_POS, CONSTRUCT_STATUES_POS,
+    CRAFT_ALL_POS, CRAFT_ENTRY_POS, CRAFT_MAX_POS, CRAFT_MENU_POS,
+    DRONE_ENTRY_POS, DRONE_MENU_POS,
     DRONE_SUIT_DX, DRONE_SUIT_DY, DRONE_SUIT_H, DRONE_SUIT_W,
     DRONE_SUIT_X0, DRONE_SUIT_Y0, DRONE_SUITS_TAB_POS,
     EVENT_EXIT_POS, FLOOR_BTN_POS, FLOOR_CLOSE_POS,
@@ -26,6 +29,7 @@ from ...vision import (
     MINECART_TAB_DX, MINECART_TAB_X0, MINECART_TAB_Y,
     STATS_ENTRY_POS, STATS_EXPORT_POS, STATS_MENU_POS,
     STATS_SCROLL_END, STATS_SCROLL_START, STATS_SCROLL_TIMES,
+    STATUE_ACTION_POS,
 )
 
 _BOMB_POS_MAP = dict(BOMB_CELLS)
@@ -78,14 +82,16 @@ class GameActionsMixin:
         """每轮主循环开始前检查是否需要刷新共享游戏 JSON；未到期直接跳过零开销。"""
         enabled, interval_min = self._game_json_cfg()
         with self._lock:
-            af_enabled = bool(((self._cfg.get("scripts") or {}).get("items") or {})
-                              .get("AutoFarm", {}).get("enabled", False))
-            # 兼容运行期配置结构（items 在顶层）
-            af_enabled = af_enabled or bool((self._cfg.get("items") or {})
-                                            .get("AutoFarm", {}).get("enabled", False))
+            scripts_items = ((self._cfg.get("scripts") or {}).get("items") or {})
+            top_items = (self._cfg.get("items") or {})
+            need_cache_enabled = any(
+                bool(scripts_items.get(k, {}).get("enabled", False))
+                or bool(top_items.get(k, {}).get("enabled", False))
+                for k in ("AutoFarm", "Construct")
+            )
         _, has_cache = load_game_json_cache(GAME_JSON_PATH)
-        # 仅当用户开启了定时抓取，或者启用了 AutoFarm 且尚无任何缓存时触发
-        if not enabled and not (af_enabled and not has_cache):
+        # 仅当用户开启了定时抓取，或者启用了 AutoFarm / Construct 且尚无任何缓存时触发
+        if not enabled and not (need_cache_enabled and not has_cache):
             return
         if time.monotonic() < getattr(self, "_game_json_ready_at", 0.0):
             return
@@ -430,5 +436,186 @@ class GameActionsMixin:
             if opened and not self._stop_flag.is_set() and not self._round_invalid:
                 self._click(*self._scale_point(MINECART_CLOSE_POS))
                 self._sleep(0.6)
+                if self._page_state() != "main":
+                    self._back_to_main(quiet=True)
+
+    def _read_top_gems(self, frame=None) -> tuple[float | None, str]:
+        """读取主界面顶栏钻石数量（零切页），返回 (数值或None, OCR原始串)。"""
+        if frame is None:
+            frame = self._grab_checked(0.4)
+        if frame is None:
+            return None, ""
+        val, raw = self._recognizer.read_top_gems(frame)
+        if val is None and self._sleep(0.35):
+            retry = self._grab_checked(0.4)
+            if retry is not None:
+                val, raw = self._recognizer.read_top_gems(retry)
+        return val, raw
+
+    def _read_minecart_batch(self, requests: list[tuple[str, str, int, int]], *,
+                             log_prefix: str = "Construct") -> tuple[dict[tuple[str, str], float | None], str]:
+        """一次打开矿车，按页签分组批量读取多项持有量后再关闭。
+
+        requests: [(kind, name, tab_idx, row_idx), ...]，kind 为 ore / bar / vein / star。
+        返回 ({(kind, name): 数值或None}, 错误摘要)。
+        """
+        if not requests:
+            return {}, ""
+        if self._stop_flag.is_set() or self._round_invalid:
+            return {}, "已中止"
+        if not self._ensure_main(log_prefix):
+            return {}, "不在主界面"
+
+        by_tab: dict[int, list[tuple[str, str, int]]] = {}
+        for kind, name, tab_idx, row_idx in requests:
+            by_tab.setdefault(int(tab_idx), []).append((str(kind).lower(), str(name), int(row_idx)))
+
+        results: dict[tuple[str, str], float | None] = {}
+        opened = False
+        try:
+            self._click(*self._scale_point(MINECART_ENTRY_POS))
+            if not self._sleep(0.8):
+                return results, "已中止"
+            opened = True
+            for tab_idx in sorted(by_tab.keys()):
+                if self._stop_flag.is_set() or self._round_invalid:
+                    return results, "已中止"
+                tab_x = MINECART_TAB_X0 + MINECART_TAB_DX * int(tab_idx)
+                self._click(*self._scale_point((tab_x, MINECART_TAB_Y)))
+                if not self._sleep(0.65):
+                    return results, "已中止"
+                frame = self._grab_checked(0.4)
+                if frame is None:
+                    for k, nm, _r in by_tab[tab_idx]:
+                        results[(k, nm)] = None
+                    continue
+                pending = []
+                for k, nm, r_idx in by_tab[tab_idx]:
+                    val, _rn, _rv = self._recognizer.read_minecart_holding(frame, k, nm, r_idx)
+                    if val is None:
+                        pending.append((k, nm, r_idx))
+                    else:
+                        results[(k, nm)] = val
+                if pending and self._sleep(0.45):
+                    retry = self._grab_checked(0.4)
+                    if retry is not None:
+                        for k, nm, r_idx in pending:
+                            val, _rn, _rv = self._recognizer.read_minecart_holding(retry, k, nm, r_idx)
+                            results[(k, nm)] = val
+                    else:
+                        for k, nm, _r in pending:
+                            results[(k, nm)] = None
+                elif pending:
+                    for k, nm, _r in pending:
+                        results[(k, nm)] = None
+            return results, ""
+        finally:
+            if opened and not self._stop_flag.is_set() and not self._round_invalid:
+                self._click(*self._scale_point(MINECART_CLOSE_POS))
+                self._sleep(0.6)
+                if self._page_state() != "main":
+                    self._back_to_main(quiet=True)
+
+    def _craft_all_bars(self, log_prefix: str = "Construct") -> bool:
+        """进 Craft 页 → 确保 Max 选中 → 双击 Craft All 合成矿锭 → 退回主界面。"""
+        if self._stop_flag.is_set() or self._round_invalid:
+            return False
+        if not self._ensure_main(log_prefix):
+            return False
+        if not self._recovery.guard_foreground(log_prefix):
+            return False
+
+        entered = False
+        try:
+            self._click(*self._scale_point(CRAFT_MENU_POS))
+            if not self._sleep(0.8):
+                return False
+            self._click(*self._scale_point(CRAFT_ENTRY_POS), press_ms=150)
+            if not self._sleep(0.9):
+                return False
+            entered = True
+
+            frame = self._grab_checked(0.4)
+            if frame is None:
+                return False
+            if not self._recognizer.craft_max_selected(frame):
+                self._click(*self._scale_point(CRAFT_MAX_POS))
+                if not self._sleep(0.45):
+                    return False
+                frame = self._grab_checked(0.4)
+                if frame is None:
+                    return False
+
+            btn_state = self._recognizer.craft_all_state(frame)
+            if btn_state == "none":
+                shot = self._recognizer.save_shot(frame, "Construct craft all miss", force=True)
+                self._log("%s 未识别到 Craft All 按钮%s"
+                          % (log_prefix, (" ｜ 截图：" + shot) if shot else ""))
+                return False
+
+            craft_pt = self._scale_point(CRAFT_ALL_POS)
+            if btn_state == "red":
+                self._click(*craft_pt, press_ms=140)
+                if not self._sleep(0.45):
+                    return False
+            self._click(*craft_pt, press_ms=140)
+            if not self._sleep(0.8):
+                return False
+            self._log("%s 已执行 Craft All（Max）合成矿锭" % log_prefix)
+            return True
+        finally:
+            if entered and not self._stop_flag.is_set() and not self._round_invalid:
+                self._click(*self._scale_point(EVENT_EXIT_POS))
+                self._sleep(0.7)
+                if self._page_state() != "main":
+                    self._back_to_main(quiet=True)
+
+    def _build_next_statue(self, step_label: str = "") -> bool:
+        """进 Construct → Statues → 核对行动按钮亮红 → 点击建造/镀金/白金化 → 退回主界面。"""
+        if self._stop_flag.is_set() or self._round_invalid:
+            return False
+        if not self._ensure_main("Construct"):
+            return False
+        if not self._recovery.guard_foreground("Construct"):
+            return False
+
+        entered = False
+        try:
+            self._click(*self._scale_point(CONSTRUCT_MENU_POS))
+            if not self._sleep(0.8):
+                return False
+            self._click(*self._scale_point(CONSTRUCT_ENTRY_POS), press_ms=150)
+            if not self._sleep(0.9):
+                return False
+            entered = True
+            self._click(*self._scale_point(CONSTRUCT_STATUES_POS), press_ms=140)
+            if not self._sleep(0.9):
+                return False
+
+            frame = self._grab_checked(0.5)
+            if frame is None:
+                return False
+            ready = self._recognizer.statue_button_ready(frame)
+            if not ready and self._sleep(0.5):
+                frame = self._grab_checked(0.4)
+                ready = (self._recognizer.statue_button_ready(frame)
+                         if frame is not None else False)
+            if not ready:
+                shot = self._recognizer.save_shot(
+                    frame, "Construct statue button not ready", force=True)
+                self._log("Construct %s 按钮非亮红可点态，取消点击%s"
+                          % (step_label or "下一座雕像",
+                             (" ｜ 截图：" + shot) if shot else ""))
+                return False
+
+            self._click(*self._scale_point(STATUE_ACTION_POS), press_ms=160)
+            if not self._sleep(0.9):
+                return False
+            self._log("Construct 已点击建造 %s" % (step_label or "下一座雕像"))
+            return True
+        finally:
+            if entered and not self._stop_flag.is_set() and not self._round_invalid:
+                self._click(*self._scale_point(EVENT_EXIT_POS))
+                self._sleep(0.75)
                 if self._page_state() != "main":
                     self._back_to_main(quiet=True)

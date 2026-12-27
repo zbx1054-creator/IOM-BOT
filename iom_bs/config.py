@@ -42,6 +42,7 @@ CONFIG_PATH = os.path.join(BASE_DIR, "config.json")
 TEMPLATE_DIR = os.path.join(BASE_DIR, "templates")
 DATA_DIR = os.path.join(BASE_DIR, "data")
 BEST_FLOOR_DATA_PATH = os.path.join(DATA_DIR, "best_floor_data.json")
+STATUE_COSTS_DATA_PATH = os.path.join(DATA_DIR, "statue_costs.json")
 MODELS_DIR = os.path.join(BASE_DIR, "models", "rapidocr")
 LOGS_DIR = os.path.join(BASE_DIR, "logs")
 CARD_SHOT_DIR = os.path.join(LOGS_DIR, "card-shots")
@@ -50,19 +51,32 @@ FREEZE_DUMP_DIR = os.path.join(LOGS_DIR, "freeze-dump")
 CODES_STATE_PATH = os.path.join(LOGS_DIR, "codes-state.json")
 GAME_JSON_PATH = os.path.join(LOGS_DIR, "game-stats.json")
 AUTOFARM_STATE_PATH = os.path.join(LOGS_DIR, "autofarm-state.json")
+CONSTRUCT_STATE_PATH = os.path.join(LOGS_DIR, "construct-state.json")
+STATUE_CACHE_PATH = os.path.join(LOGS_DIR, "statue-wiki-cache.json")
 
 # ---------------------------------------------------------------- 脚本归属常量
 
 # 子项名称固定，不可改名：有模板的子项模板文件名必须与之一致
-ITEM_NAMES = ["AutoFarm", "Card", "Store", "Lootbug", "Founder&Lootfrog", "Bomb",
+ITEM_NAMES = ["Construct", "AutoFarm", "Card", "Store", "Lootbug", "Founder&Lootfrog", "Bomb",
               "Obelisk", "Drone", "Event", "Arcanist", "Codes"]
+CONSTRUCT_ITEM = "Construct"
 AUTOFARM_ITEM = "AutoFarm"
 EVENT_ITEM = "Event"
 ARCANIST_ITEM = "Arcanist"
 CODES_ITEM = "Codes"
 # 固定分支归属：所有脚本只能在本集合对应的分支内拖动排序（当前版本不再有跨分支脚本）
-MAIN_ONLY_ITEMS = {AUTOFARM_ITEM, "Card", "Store", "Lootbug", "Founder&Lootfrog", "Bomb", "Drone"}
+MAIN_ONLY_ITEMS = {CONSTRUCT_ITEM, AUTOFARM_ITEM, "Card", "Store", "Lootbug", "Founder&Lootfrog", "Bomb", "Drone"}
 GAP_ONLY_ITEMS = {EVENT_ITEM, ARCANIST_ITEM, "Obelisk", CODES_ITEM}
+# Construct 自动建造雕像常量
+STATUE_STAGES = ("normal", "gilded", "platinized")
+STATUE_STAGE_LABELS = {
+    "normal": "建造 (Normal)",
+    "gilded": "镀金 (Gilded)",
+    "platinized": "白金化 (Platinized)",
+}
+CONSTRUCT_WIKI_REFRESH_DEFAULT_HOURS = 24
+CONSTRUCT_WIKI_REFRESH_MIN_HOURS = 1
+CONSTRUCT_WIKI_REFRESH_MAX_HOURS = 168
 # 游戏 JSON 轮前抓取间隔（分钟，设置页可调）
 GAME_JSON_INTERVAL_MIN = 1
 GAME_JSON_INTERVAL_MAX = 1440
@@ -157,9 +171,16 @@ def default_config() -> dict:
         "window": {"pos": [439, 30], "size": [1340, 0]},
         "loop": {"gap_minutes": 15, "gap_seconds": 0},
         "scripts": {
-            "main_order": ["AutoFarm", "Card", "Store", "Lootbug", "Founder&Lootfrog", "Bomb", "Drone"],
+            "main_order": ["Construct", "AutoFarm", "Card", "Store", "Lootbug", "Founder&Lootfrog", "Bomb", "Drone"],
             "gap_order": ["Obelisk", "Event", "Arcanist", "Codes"],
             "items": {
+                "Construct": {
+                    "enabled": False,
+                    "target_stage": "normal",
+                    "target_count": 9,
+                    "max_hours": 0.0,
+                    "wiki_refresh_hours": CONSTRUCT_WIKI_REFRESH_DEFAULT_HOURS,
+                },
                 "AutoFarm": {
                     "enabled": False,
                     "queue": [],
@@ -406,6 +427,35 @@ def _merge_autofarm(user: dict, base: dict, warnings: list) -> dict:
     return out
 
 
+def _merge_construct(user: dict, base: dict, warnings: list) -> dict:
+    out = copy.deepcopy(base)
+    out["enabled"] = _take(user, "enabled", base["enabled"], warnings, "scripts.items.Construct.enabled")
+    stage = user.get("target_stage")
+    if isinstance(stage, str) and stage in STATUE_STAGES:
+        out["target_stage"] = stage
+    elif stage is not None:
+        warnings.append("scripts.items.Construct.target_stage 取值未知，已回退默认值")
+    cnt = user.get("target_count")
+    if isinstance(cnt, int) and not isinstance(cnt, bool):
+        out["target_count"] = max(1, min(9, cnt))
+    elif cnt is not None:
+        warnings.append("scripts.items.Construct.target_count 类型不符，已回退默认值")
+    mh = user.get("max_hours")
+    if isinstance(mh, (int, float)) and not isinstance(mh, bool):
+        out["max_hours"] = max(0.0, min(9999.0, float(mh)))
+    elif mh is not None:
+        warnings.append("scripts.items.Construct.max_hours 类型不符，已回退默认值")
+    wrh = user.get("wiki_refresh_hours")
+    if isinstance(wrh, int) and not isinstance(wrh, bool):
+        out["wiki_refresh_hours"] = max(
+            CONSTRUCT_WIKI_REFRESH_MIN_HOURS,
+            min(CONSTRUCT_WIKI_REFRESH_MAX_HOURS, wrh),
+        )
+    elif wrh is not None:
+        warnings.append("scripts.items.Construct.wiki_refresh_hours 类型不符，已回退默认值")
+    return out
+
+
 def _merge_items(raw_items, defaults: dict, warnings: list) -> dict:
     """以默认 items 为底，逐脚本合并用户值；类型不符回退默认并记日志。"""
     raw_items = raw_items if isinstance(raw_items, dict) else {}
@@ -420,6 +470,9 @@ def _merge_items(raw_items, defaults: dict, warnings: list) -> dict:
             continue
         if name == AUTOFARM_ITEM:
             out[name] = _merge_autofarm(user, base, warnings)
+            continue
+        if name == CONSTRUCT_ITEM:
+            out[name] = _merge_construct(user, base, warnings)
             continue
         out[name] = base
         for key, default in base.items():

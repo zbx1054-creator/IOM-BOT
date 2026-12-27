@@ -11,13 +11,18 @@ import numpy as np
 from ...game_json import DRONE_SUIT_NAMES, parse_game_number
 from ...vision import (
     BOMB_AUTO_BOX, BOMB_AUTO_GREEN_MIN, BOMB_AUTO_RED_MIN,
+    CRAFT_ALL_BOX, CRAFT_ALL_COLOR_MIN, CRAFT_MAX_BOX, CRAFT_MAX_GREEN_MIN,
     DRONE_SUIT_DX, DRONE_SUIT_DY, DRONE_SUIT_EQUIPPED_WHITE_MIN,
     DRONE_SUIT_W, DRONE_SUIT_X0, DRONE_SUIT_Y0,
     FLOOR_GREEN_MIN, FLOOR_WORLD_BOX,
     MAIN_AUTO_BOX, MAIN_AUTO_GREEN_MIN,
-    MINECART_ORE_NAME_X, MINECART_ORE_VAL_X, MINECART_ROW_H, MINECART_ROW_Y0,
+    MINECART_BAR_VAL_X, MINECART_ORE_NAME_X, MINECART_ORE_VAL_X,
+    MINECART_ROW_H, MINECART_ROW_Y0,
+    MINECART_STAR_NAME_X, MINECART_STAR_VAL_X,
     MINECART_VEIN_NAME_X, MINECART_VEIN_VAL_X,
     STATS_EXPORT_BOX, STATS_EXPORT_COLOR_MIN,
+    STATUE_ACTION_BOX, STATUE_ACTION_RED_MIN,
+    TOP_GEMS_BOX,
 )
 from .base import RecognizerBase
 
@@ -121,15 +126,65 @@ class FarmRecognizer(RecognizerBase):
 
     def read_minecart_holding(self, frame, kind: str, name: str,
                               row_idx: int) -> tuple[float | None, str, str]:
-        """读取矿车指定行的持有量，返回 (数值或None, OCR原始名, OCR原始值)。"""
+        """读取矿车指定行的持有量，支持 kind='ore'|'bar'|'vein'|'star'。"""
         if frame is None or frame.size == 0:
             return None, "", ""
-        is_vein = str(kind).lower() == "vein"
-        name_x = MINECART_VEIN_NAME_X if is_vein else MINECART_ORE_NAME_X
-        val_x = MINECART_VEIN_VAL_X if is_vein else MINECART_ORE_VAL_X
+        k = str(kind or "ore").lower()
+        if k == "vein":
+            name_x, val_x = MINECART_VEIN_NAME_X, MINECART_VEIN_VAL_X
+        elif k == "bar":
+            name_x, val_x = MINECART_ORE_NAME_X, MINECART_BAR_VAL_X
+        elif k == "star":
+            name_x, val_x = MINECART_STAR_NAME_X, MINECART_STAR_VAL_X
+        else:
+            name_x, val_x = MINECART_ORE_NAME_X, MINECART_ORE_VAL_X
         raw_name = self._ocr_minecart_cell(frame, name_x, row_idx)
         raw_val = self._ocr_minecart_cell(frame, val_x, row_idx)
         if not self._name_roughly_matches(raw_name, name):
             return None, raw_name, raw_val
         val = parse_game_number(raw_val)
         return val, raw_name, raw_val
+
+    def read_top_gems(self, frame) -> tuple[float | None, str]:
+        """读取主界面顶栏钻石数字（零切页），返回 (数值或None, OCR原始串)。"""
+        if frame is None or frame.size == 0:
+            return None, ""
+        x1, y1, x2, y2 = self._viewport.xyxy(TOP_GEMS_BOX, frame.shape[:2])
+        crop = frame[y1:y2, x1:x2]
+        if crop.size == 0:
+            return None, ""
+        big = cv2.resize(crop, (0, 0), fx=3, fy=3, interpolation=cv2.INTER_CUBIC)
+        text = self._rapid_ocr_rec(big)
+        if not text:
+            lines = self._rapid_ocr_lines(big)
+            text = " ".join(item[4] for item in lines).strip()
+        val = parse_game_number(text)
+        return val, text
+
+    def craft_max_selected(self, frame) -> bool:
+        """判定 Craft 页底栏 Max 倍率按钮是否处于亮绿选中态。"""
+        green, _r, _o = self._color_ratios(frame, CRAFT_MAX_BOX)
+        return green >= CRAFT_MAX_GREEN_MIN
+
+    def craft_all_state(self, frame) -> str:
+        """判定 Craft 页底栏 Craft All 按钮态：orange(待二击) / red(常态) / none。"""
+        _g, red, orange = self._color_ratios(frame, CRAFT_ALL_BOX)
+        if orange >= CRAFT_ALL_COLOR_MIN:
+            return "orange"
+        if red >= CRAFT_ALL_COLOR_MIN:
+            return "red"
+        return "none"
+
+    def statue_button_ready(self, frame) -> bool:
+        """判定 Construct → Statues 行动按钮（Build/Gild/Platinize）是否为亮红可点态。"""
+        if frame is None or frame.size == 0:
+            return False
+        x1, y1, x2, y2 = self._viewport.xyxy(STATUE_ACTION_BOX, frame.shape[:2])
+        patch = frame[y1:y2, x1:x2]
+        if patch.size == 0:
+            return False
+        b = patch[:, :, 0].astype(np.int16)
+        g = patch[:, :, 1].astype(np.int16)
+        r = patch[:, :, 2].astype(np.int16)
+        bright_red = float(((r > 135) & (g < 70) & (b < 70)).mean())
+        return bright_red >= STATUE_ACTION_RED_MIN

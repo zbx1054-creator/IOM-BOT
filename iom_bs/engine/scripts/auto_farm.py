@@ -7,19 +7,21 @@ import json
 import os
 import time
 
-from ...best_floor import load_best_floor_data, recommend_for_target
+from ...best_floor import FarmRecommendation, load_best_floor_data, recommend_for_target
 from ...config import AUTOFARM_STATE_PATH, GAME_JSON_PATH
 from ...game_json import (
     VOID_SUIT_NAME, drone_slot_cap_from_stats, equipped_drones_from_stats,
     format_game_number, load_game_json_cache, owned_drones_from_stats,
     parse_game_number,
 )
-from ...vision import MINECART_VEIN_ROW_START
+from ...statues import STAR_INDEX
+from ...vision import MINECART_STAR_ROW_START, MINECART_STAR_TAB_IDX, MINECART_VEIN_ROW_START
 
 _WORLD_ORE_START_INDEX = {1: 1, 2: 27, 3: 47, 4: 67}
 
 
-def _load_autofarm_state(path: str = AUTOFARM_STATE_PATH) -> dict:
+def _load_autofarm_state(path: str | None = None) -> dict:
+    path = AUTOFARM_STATE_PATH if path is None else path
     empty = {
         "active_key": "",
         "started_at": 0.0,
@@ -49,7 +51,8 @@ def _load_autofarm_state(path: str = AUTOFARM_STATE_PATH) -> dict:
     }
 
 
-def _save_autofarm_state(state: dict, path: str = AUTOFARM_STATE_PATH):
+def _save_autofarm_state(state: dict, path: str | None = None):
+    path = AUTOFARM_STATE_PATH if path is None else path
     tmp = path + ".tmp"
     try:
         os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -74,9 +77,15 @@ def _entry_key(idx: int, entry: dict) -> str:
 
 
 def _minecart_location(kind: str, name: str) -> tuple[int, int] | None:
-    """把 Ore / Vein 名称映射到矿车 (tab_idx, row_idx)。"""
+    """把 Ore / Bar / Vein / Star 名称映射到矿车 (tab_idx, row_idx)。"""
+    k = str(kind or "ore").lower()
+    if k == "star":
+        idx = STAR_INDEX.get(name)
+        if idx is None:
+            return None
+        return MINECART_STAR_TAB_IDX, MINECART_STAR_ROW_START + int(idx)
     data = load_best_floor_data()
-    if str(kind).lower() == "vein":
+    if k == "vein":
         vein = data["veins_by_name"].get(name)
         if vein is None:
             return None
@@ -107,6 +116,9 @@ class AutoFarmScriptMixin:
 
     def _run_autofarm_action(self, name, item, last_run, done):
         last_run[name] = time.monotonic()
+        if getattr(self, "_construct_owns_farm_round", False):
+            self._log("AutoFarm 本轮由 Construct 托管刷矿，跳过手动队列")
+            return self._finish_action(name, done)
         queue = list(item.get("queue") or [])
         if not queue:
             self._log("AutoFarm 队列为空，本轮跳过")
@@ -272,24 +284,62 @@ class AutoFarmScriptMixin:
             _save_autofarm_state(state)
         return changed
 
+    def _autofarm_apply_target(self, kind: str, target_name: str, stats: dict,
+                               af_item: dict, json_fetched_at: float, *,
+                               calc: FarmRecommendation | None = None) -> tuple[FarmRecommendation, bool]:
+        """按 AutoFarm 的 V3.4.6 选项与 4 档无人机预设，为任意目标应用最佳刷矿配置。"""
+        k = str(kind or "ore").lower()
+        if calc is None:
+            calc = recommend_for_target(
+                stats, k, target_name,
+                show_w4=bool((af_item or {}).get("show_w4_for_w1_w3", False)),
+                morph_chance=float((af_item or {}).get("vein_morph_chance", 0.0) or 0.0),
+                golden_chance=float((af_item or {}).get("vein_golden_chance", 0.0) or 0.0),
+            )
+        if not calc.unlocked or calc.best_floor is None:
+            return calc, False
+        presets = (af_item or {}).get("drone_presets") or {}
+        preset_key = "%s_%s" % (k, "void" if calc.use_void else "no_void")
+        raw_preset = list(presets.get(preset_key) or [])
+        if calc.use_void and VOID_SUIT_NAME not in raw_preset and raw_preset:
+            raw_preset.append(VOID_SUIT_NAME)
+        target_drones = _resolve_target_drones(raw_preset, stats)
+        state = _load_autofarm_state()
+        changed = self._autofarm_apply_setup(
+            target_floor=int(calc.best_floor),
+            target_drones=target_drones,
+            target_bomb=str(calc.recommended_bomb),
+            stats=stats,
+            json_fetched_at=json_fetched_at,
+            state=state,
+        )
+        return calc, changed
+
+    def _autofarm_apply_finish_default(self, af_item: dict, stats: dict, *,
+                                       log_prefix: str = "AutoFarm") -> bool:
+        """按 AutoFarm 的 finish_default 归位日常默认配置（供 AutoFarm / Construct 共用）。"""
+        fin = (af_item or {}).get("finish_default") or {}
+        if not bool(fin.get("enabled", True)):
+            return False
+        def_floor = int(fin.get("floor", 1) or 1)
+        def_drones = _resolve_target_drones(list(fin.get("drones") or []), stats)
+        def_bomb = str(fin.get("auto_bomb") or "")
+        self._log("%s 正在归位日常默认配置（第 %d 层 / %s）"
+                  % (log_prefix, def_floor, def_bomb or "保持原炸弹"))
+        state = _load_autofarm_state()
+        return self._autofarm_apply_setup(
+            target_floor=def_floor,
+            target_drones=def_drones,
+            target_bomb=def_bomb,
+            stats=stats,
+            json_fetched_at=0.0,
+            state=state,
+        )
+
     def _autofarm_finish_queue(self, item: dict, stats: dict, state: dict):
         """队列全部完成：按 finish_default 归位默认配置，清空完成记录并关闭 AutoFarm 开关。"""
         self._log("AutoFarm 全部刷矿队列目标已达成！")
-        fin = item.get("finish_default") or {}
-        if bool(fin.get("enabled", True)):
-            def_floor = int(fin.get("floor", 1) or 1)
-            def_drones = _resolve_target_drones(list(fin.get("drones") or []), stats)
-            def_bomb = str(fin.get("auto_bomb") or "")
-            self._log("AutoFarm 正在归位日常默认配置（第 %d 层 / %s）"
-                      % (def_floor, def_bomb or "保持原炸弹"))
-            self._autofarm_apply_setup(
-                target_floor=def_floor,
-                target_drones=def_drones,
-                target_bomb=def_bomb,
-                stats=stats,
-                json_fetched_at=0.0,
-                state=state,
-            )
+        self._autofarm_apply_finish_default(item, stats, log_prefix="AutoFarm")
         # 清空完成标记，方便用户下次手动重新开启时从头跑新队列
         state["active_key"] = ""
         state["started_at"] = 0.0

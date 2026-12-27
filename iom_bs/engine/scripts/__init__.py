@@ -6,6 +6,7 @@ from .base import SequenceScriptMixin
 from .bomb import BombScriptMixin
 from .card import CardScriptMixin
 from .codes import CodesScriptMixin
+from .construct import ConstructScriptMixin
 from .drone import DroneScriptMixin
 from .event import EventScriptMixin
 from .founder_lootfrog import FounderLootfrogScriptMixin
@@ -20,6 +21,7 @@ __all__ = [
     "BombScriptMixin",
     "CardScriptMixin",
     "CodesScriptMixin",
+    "ConstructScriptMixin",
     "DroneScriptMixin",
     "EventScriptMixin",
     "FounderLootfrogScriptMixin",
