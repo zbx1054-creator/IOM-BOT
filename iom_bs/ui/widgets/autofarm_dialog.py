@@ -173,7 +173,7 @@ class AutoFarmParamWidget(QWidget):
                          int(float(self._stats.get("worlds_unlocked", 1) or 1)),
                          int(float(self._stats.get("current_floor", 0) or 0))))
         else:
-            st_txt = "尚未抓取到游戏 JSON（可在设置页开启自动抓取）；配置队列后运行一轮即自动同步并计算。"
+            st_txt = "尚未抓取到游戏 JSON：可点「导出游戏 JSON」按钮立即抓取，或配置队列后运行一轮自动同步。"
         st_lbl = QLabel(st_txt, page)
         st_lbl.setObjectName("Faint")
         st_lbl.setWordWrap(True)

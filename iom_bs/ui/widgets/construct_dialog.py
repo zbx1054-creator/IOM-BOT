@@ -186,7 +186,7 @@ class ConstructParamWidget(QWidget):
 
         rec, ok = load_game_json_cache(GAME_JSON_PATH)
         if not ok or not isinstance((rec.get("data") or {}).get("stats"), dict):
-            self._prog_label.setText("尚未导出游戏 JSON 缓存：请先在「设置 → 游戏 JSON 数据底座」导出或运行一轮脚本。")
+            self._prog_label.setText("尚未导出游戏 JSON 缓存：请先点「导出游戏 JSON」按钮（脚本配置页顶栏或设置页）或运行一轮脚本。")
             self._next_label.setText("")
             self._warn_label.setText("")
             return

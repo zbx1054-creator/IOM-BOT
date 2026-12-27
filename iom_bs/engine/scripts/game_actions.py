@@ -35,7 +35,6 @@ from ...vision import (
     STARGAZING_WISH_ROTATION_POS,
     STATS_ENTRY_POS, STATS_EXPORT_POS, STATS_MENU_POS,
     STATS_SCROLL_END, STATS_SCROLL_START, STATS_SCROLL_TIMES,
-    STATUE_ACTION_POS,
 )
 
 _BOMB_POS_MAP = dict(BOMB_CELLS)
@@ -86,6 +85,9 @@ class GameActionsMixin:
 
     def _maybe_sync_game_json_before_round(self):
         """每轮主循环开始前检查是否需要刷新共享游戏 JSON；未到期直接跳过零开销。"""
+        if getattr(self, "_force_game_json_sync", False):
+            self._run_forced_game_json_sync()
+            return
         enabled, interval_min = self._game_json_cfg()
         with self._lock:
             scripts_items = ((self._cfg.get("scripts") or {}).get("items") or {})
@@ -105,32 +107,43 @@ class GameActionsMixin:
 
     def _sync_game_json(self, interval_minutes: int) -> bool:
         """进 Stats → 滚底 → 双击 Export → 双保险读剪贴板 → 落盘。失败 5 分钟后重试。"""
+        self._last_game_json_error = ""
+        self._last_game_json_summary = ""
         if self._stop_flag.is_set() or self._round_invalid:
+            self._last_game_json_error = "已中止"
             return False
         if not self._ensure_main("游戏JSON"):
             self._game_json_ready_at = time.monotonic() + GAME_JSON_RETRY_SECONDS
+            self._last_game_json_error = "未能回到游戏主界面"
             return False
         if not self._recovery.guard_foreground("游戏JSON"):
+            self._last_game_json_error = "游戏未处于前台"
             return False
 
         self._log("游戏JSON 开始导出最新存档数据")
         # 提前备份 Windows 剪贴板，若走降级通道则读完立即还原
         orig_clip, orig_clip_ok = read_windows_clipboard()
+        orig_is_json = bool(orig_clip_ok and orig_clip
+                            and validate_game_stats_payload(orig_clip)[0] is not None)
         exported_raw = ""
         try:
             self._click(*self._scale_point(STATS_MENU_POS))
             if not self._sleep(0.8):
+                self._last_game_json_error = "已中止"
                 return False
             self._click(*self._scale_point(STATS_ENTRY_POS), press_ms=150)
             if not self._sleep(1.0):
+                self._last_game_json_error = "已中止"
                 return False
             start_pt = self._scale_point(STATS_SCROLL_START)
             end_pt = self._scale_point(STATS_SCROLL_END)
             for _ in range(STATS_SCROLL_TIMES):
                 if self._stop_flag.is_set() or self._round_invalid:
+                    self._last_game_json_error = "已中止"
                     return False
                 self._device.drag(start_pt, end_pt, duration=0.38)
                 if not self._sleep(0.42):
+                    self._last_game_json_error = "已中止"
                     return False
 
             frame = self._grab_checked(0.5)
@@ -139,6 +152,7 @@ class GameActionsMixin:
                 # 再多滑一次兜底
                 self._device.drag(start_pt, end_pt, duration=0.38)
                 if not self._sleep(0.45):
+                    self._last_game_json_error = "已中止"
                     return False
                 frame = self._grab_checked(0.5)
                 btn_state = self._recognizer.stats_export_state(frame) if frame is not None else "none"
@@ -147,27 +161,41 @@ class GameActionsMixin:
                 self._log("游戏JSON 导出失败：未在 Stats 底部识别到 Export 按钮%s"
                           % ((" ｜ 截图：" + shot) if shot else ""))
                 self._game_json_ready_at = time.monotonic() + GAME_JSON_RETRY_SECONDS
+                self._last_game_json_error = "未在 Stats 底部识别到 Export 按钮"
                 return False
 
             exp_pt = self._scale_point(STATS_EXPORT_POS)
             if btn_state == "red":
                 self._click(*exp_pt, press_ms=140)
                 if not self._sleep(0.5):
+                    self._last_game_json_error = "已中止"
                     return False
             self._click(*exp_pt, press_ms=140)
             if not self._sleep(0.8):
+                self._last_game_json_error = "已中止"
                 return False
 
-            # 双保险读取：1) 优先纯 ADB 读安卓剪贴板；2) 降级读 Windows 同步剪贴板并立即还原
+            # 双保险读取：1) 优先纯 ADB 读安卓剪贴板；2) 降级轮询 Windows 同步剪贴板并立即还原
             adb_text = self._device.read_clipboard_adb()
             if adb_text:
                 exported_raw = adb_text
             else:
-                win_text, win_ok = read_windows_clipboard()
-                if win_ok and win_text:
-                    exported_raw = win_text
-                if orig_clip_ok:
-                    write_windows_clipboard(orig_clip)
+                try:
+                    for attempt in range(5):
+                        win_text, win_ok = read_windows_clipboard()
+                        if win_ok and win_text:
+                            cand, _ = validate_game_stats_payload(win_text)
+                            if cand is not None:
+                                # 若原剪贴板本身也是旧 JSON，前 3 次等它变化后再采纳
+                                if not orig_is_json or win_text != orig_clip or attempt >= 3:
+                                    exported_raw = win_text
+                                    break
+                        if attempt < 4 and not self._sleep(0.4):
+                            self._last_game_json_error = "已中止"
+                            return False
+                finally:
+                    if orig_clip_ok:
+                        write_windows_clipboard(orig_clip)
         finally:
             if not self._stop_flag.is_set() and not self._round_invalid:
                 self._click(*self._scale_point(EVENT_EXIT_POS))
@@ -182,6 +210,7 @@ class GameActionsMixin:
             self._log("游戏JSON 导出失败：%s（5 分钟后重试）%s"
                       % (err or "剪贴板为空", (" ｜ 截图：" + shot) if shot else ""))
             self._game_json_ready_at = time.monotonic() + GAME_JSON_RETRY_SECONDS
+            self._last_game_json_error = err or "剪贴板为空或非有效存档 JSON"
             return False
 
         now = time.time()
@@ -190,14 +219,19 @@ class GameActionsMixin:
         if not save_game_json_cache(GAME_JSON_PATH, data, fetched_at=now, next_update_at=next_at):
             self._log("游戏JSON 写入磁盘失败（5 分钟后重试）")
             self._game_json_ready_at = time.monotonic() + GAME_JSON_RETRY_SECONDS
+            self._last_game_json_error = "写入 logs\\game-stats.json 失败"
             return False
 
         self._game_json_ready_at = time.monotonic() + interval_sec
         st = data.get("stats") or {}
+        ver = data.get("version") or "?"
+        floor = int(float(st.get("current_floor", 0) or 0))
+        self._last_game_json_summary = "%s · 第 %d 层" % (ver, floor)
         self._log("游戏JSON 更新完成（%s，当前第 %d 层，下次更新 %s）"
-                  % (data.get("version") or "?",
-                     int(float(st.get("current_floor", 0) or 0)),
-                     format_clock(next_at)))
+                  % (ver, floor, format_clock(next_at)))
+        notify = getattr(self, "_notify_json_synced", None)
+        if callable(notify):
+            notify(True, self._last_game_json_summary)
         return True
 
     def _ensure_auto_floor_off(self) -> bool:
@@ -601,12 +635,27 @@ class GameActionsMixin:
             frame = self._grab_checked(0.5)
             if frame is None:
                 return False
-            btn_state = self._recognizer.statue_button_state(frame)
+            btn_state, btn_pos = self._recognizer.find_statue_button(frame)
             if btn_state == "none" and self._sleep(0.5):
                 frame = self._grab_checked(0.4)
-                btn_state = (self._recognizer.statue_button_state(frame)
-                             if frame is not None else "none")
+                btn_state, btn_pos = (
+                    self._recognizer.find_statue_button(frame)
+                    if frame is not None else ("none", None)
+                )
             if btn_state == "none":
+                # Statues 页可能停在顶部导致底部建造栏未完全露出，向上滑一次再复检
+                self._device.drag(
+                    self._scale_point((540, 1250)),
+                    self._scale_point((540, 780)),
+                    duration=0.35,
+                )
+                if self._sleep(0.5):
+                    frame = self._grab_checked(0.4)
+                    btn_state, btn_pos = (
+                        self._recognizer.find_statue_button(frame)
+                        if frame is not None else ("none", None)
+                    )
+            if btn_state == "none" or btn_pos is None:
                 shot = self._recognizer.save_shot(
                     frame, "Construct statue button not ready", force=True)
                 self._log("Construct %s 按钮非亮红可点态，取消点击%s"
@@ -614,7 +663,7 @@ class GameActionsMixin:
                              (" ｜ 截图：" + shot) if shot else ""))
                 return False
 
-            action_pt = self._scale_point(STATUE_ACTION_POS)
+            action_pt = btn_pos
             if btn_state == "red":
                 # 雕像建造/镀金/白金化需双击确认：首击进入待确认态，二击真正建造
                 self._click(*action_pt, press_ms=150)
@@ -623,7 +672,8 @@ class GameActionsMixin:
             self._click(*action_pt, press_ms=150)
             if not self._sleep(0.9):
                 return False
-            self._log("Construct 已双击确认建造 %s" % (step_label or "下一座雕像"))
+            self._log("Construct 已双击确认建造 %s（按钮 %d,%d）"
+                      % (step_label or "下一座雕像", action_pt[0], action_pt[1]))
             return True
         finally:
             if entered and not self._stop_flag.is_set() and not self._round_invalid:

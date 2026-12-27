@@ -70,6 +70,7 @@ class ScriptsPage(QWidget):
 
     config_changed = Signal()
     jump_log = Signal()
+    export_game_json_requested = Signal()
 
     def __init__(self, cfg, parent=None):
         super().__init__(parent)
@@ -100,10 +101,18 @@ class ScriptsPage(QWidget):
         head = QVBoxLayout()
         head.setSpacing(2)
         title_row = QHBoxLayout()
+        title_row.setSpacing(8)
         title = QLabel("脚本配置", self)
         title.setObjectName("PageTitle")
         title_row.addWidget(title)
         title_row.addStretch(1)
+        self._export_gj_btn = QPushButton("导出游戏 JSON", self)
+        self._export_gj_btn.setObjectName("SoftBtn")
+        self._export_gj_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        self._export_gj_btn.setToolTip(
+            "立即去游戏 Stats 页导出最新存档 JSON 并写入脚本（挂机运行中会在当前步骤结束后执行）")
+        self._export_gj_btn.clicked.connect(self.export_game_json_requested.emit)
+        title_row.addWidget(self._export_gj_btn)
         self._banner = QLabel("已停止", self)
         self._banner.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self._set_banner("stopped")
@@ -554,6 +563,11 @@ class ScriptsPage(QWidget):
         self._v_engine.setText(engine_text)
         serial = snap.adb_serial or getattr(self.cfg.engine, "adb_serial", "") or "—"
         self._v_adb.setText("ADB 模式 · %s" % serial)
+
+    def set_game_json_busy(self, busy: bool):
+        """同步顶栏「导出游戏 JSON」按钮状态。"""
+        self._export_gj_btn.setEnabled(not busy)
+        self._export_gj_btn.setText("导出 JSON 中…" if busy else "导出游戏 JSON")
 
     def on_shown(self):
         self._refresh_counts()

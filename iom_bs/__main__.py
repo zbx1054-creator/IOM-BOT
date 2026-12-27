@@ -25,7 +25,7 @@ from .app import install_crash_log, set_autostart
 from .config import (
     CARD_SHOT_DIR, ICON_PATH, LOGS_DIR, TEMPLATE_DIR, load_config, save_config,
 )
-from .contracts import EngineCallbacks, RunSnapshot
+from .contracts import CommandKind, EngineCallbacks, EngineCommand, RunSnapshot
 from .engine.scheduler import Engine, build_runtime_config
 from .logbus import LogBus, is_abnormal_entry
 from .ui.main_window import MainWindow
@@ -133,6 +133,8 @@ class _EngineBridge(QObject):
     hit = Signal(str, int)          # (name, total)
     done = Signal()
     item_off = Signal(str)          # 引擎主动关闭某脚本时同步界面与配置
+    json_synced = Signal(bool, str) # (ok, message) 游戏 JSON 导出结果
+    json_worker_done = Signal()     # 单次手动导出线程收尾
 
 
 class _MainApp:
@@ -145,6 +147,8 @@ class _MainApp:
         self.quitting = False
 
         self.engine: Engine | None = None
+        self._json_worker: Engine | None = None
+        self._json_export_busy = False
         self._stopping = False
         self._run_started = 0.0
         self._elapsed = 0.0
@@ -163,13 +167,17 @@ class _MainApp:
         settings_page = self.window._pages["settings"]
         scripts_page.jump_log.connect(self.window.show_log_page)
         scripts_page.config_changed.connect(self.on_config_changed)
+        scripts_page.export_game_json_requested.connect(self.export_game_json_now)
         settings_page.config_changed.connect(self.on_config_changed)
         settings_page.autostart_changed.connect(self.apply_autostart)
+        settings_page.export_game_json_requested.connect(self.export_game_json_now)
 
         self._bridge.log_line.connect(self._on_log_line)
         self._bridge.hit.connect(self._on_hit)
         self._bridge.done.connect(self._on_engine_done)
         self._bridge.item_off.connect(self._on_item_off)
+        self._bridge.json_synced.connect(self._on_json_synced)
+        self._bridge.json_worker_done.connect(self._on_json_worker_done)
 
         self.tray = Tray(ICON_PATH)
         self.tray.show()
@@ -247,6 +255,9 @@ class _MainApp:
     def start_engine(self):
         if self.engine is not None:
             return
+        if self._json_worker is not None and self._json_worker.is_alive():
+            self.bus.publish("游戏JSON 正在导出中，请稍候完成后再开始挂机")
+            return
         try:
             runtime = build_runtime_config(self.cfg)
         except Exception as exc:
@@ -257,6 +268,7 @@ class _MainApp:
             on_hit=self._bridge.hit.emit,
             on_done=self._bridge.done.emit,
             on_item_off=self._bridge.item_off.emit,
+            on_json_synced=self._bridge.json_synced.emit,
         )
         engine = Engine(runtime, callbacks)
         self.engine = engine
@@ -267,6 +279,70 @@ class _MainApp:
         self.window._pages["scripts"].clear_recent()
         engine.start()
         self._poll_engine()
+
+    def _set_json_export_busy(self, busy: bool, note: str = ""):
+        self._json_export_busy = bool(busy)
+        self.window._pages["settings"].set_game_json_busy(busy, note)
+        self.window._pages["scripts"].set_game_json_busy(busy)
+
+    def export_game_json_now(self):
+        """一键前往游戏导出最新 JSON 并写入 logs\\game-stats.json。"""
+        if self._json_export_busy or (
+                self._json_worker is not None and self._json_worker.is_alive()):
+            return
+        engine = self.engine
+        if engine is not None and engine.is_alive():
+            if self._stopping:
+                msg = "引擎正在停止中，请稍候完成后再导出"
+                self.window._pages["settings"].notify_game_json_synced(False, msg)
+                self.bus.publish("游戏JSON " + msg)
+                return
+            if engine.paused:
+                msg = "引擎已暂停，请先继续或停止引擎后再导出"
+                self.window._pages["settings"].notify_game_json_synced(False, msg)
+                self.bus.publish("游戏JSON " + msg)
+                return
+            self._set_json_export_busy(True, "已请求导出，等待当前步骤结束后自动执行…")
+            engine.submit(EngineCommand(CommandKind.SYNC_GAME_JSON))
+            return
+
+        try:
+            runtime = build_runtime_config(self.cfg)
+        except Exception as exc:
+            msg = "构建运行配置失败：%s" % exc
+            self.window._pages["settings"].notify_game_json_synced(False, msg)
+            self.bus.publish("游戏JSON " + msg)
+            return
+        callbacks = EngineCallbacks(
+            on_log=self._bridge.log_line.emit,
+            on_hit=self._bridge.hit.emit,
+            on_done=self._bridge.json_worker_done.emit,
+            on_json_synced=self._bridge.json_synced.emit,
+        )
+        worker = Engine(runtime, callbacks, one_shot="game_json")
+        self._json_worker = worker
+        self._set_json_export_busy(True, "正在连接游戏并导出 JSON，请稍候…")
+        worker.start()
+
+    def _on_json_synced(self, ok: bool, message: str):
+        self._json_export_busy = False
+        self.window._pages["scripts"].set_game_json_busy(False)
+        self.window._pages["settings"].notify_game_json_synced(ok, message)
+        if ok:
+            self.window._pages["scripts"].add_recent(
+                "已导出游戏 JSON" + (("（%s）" % message) if message else ""))
+
+    def _on_json_worker_done(self):
+        worker = self._json_worker
+        if worker is not None:
+            try:
+                worker.join(0.1)
+            except Exception:
+                pass
+            if not worker.is_alive():
+                self._json_worker = None
+        if self._json_export_busy:
+            self._set_json_export_busy(False)
 
     def pause_engine(self):
         if self.engine is not None and self.engine.is_alive():
@@ -394,6 +470,14 @@ class _MainApp:
             except Exception:
                 pass
         self.engine = None
+        worker = self._json_worker
+        if worker is not None and worker.is_alive():
+            try:
+                worker.stop()
+                worker.join(2.0)
+            except Exception:
+                pass
+        self._json_worker = None
         self.cfg.window.pos = [self.window.x(), self.window.y()]
         self.cfg.window.size = [self.window.width(), self.window.height()]
         save_config(self.cfg)

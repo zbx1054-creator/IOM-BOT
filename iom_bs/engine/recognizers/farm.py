@@ -21,7 +21,7 @@ from ...vision import (
     MINECART_STAR_NAME_X, MINECART_STAR_VAL_X,
     MINECART_VEIN_NAME_X, MINECART_VEIN_VAL_X,
     STATS_EXPORT_BOX, STATS_EXPORT_COLOR_MIN,
-    STATUE_ACTION_BOX, STATUE_ACTION_RED_MIN,
+    STATUE_ACTION_SEARCH_BOX,
     TOP_GEMS_BOX,
 )
 from .base import RecognizerBase
@@ -175,25 +175,48 @@ class FarmRecognizer(RecognizerBase):
             return "red"
         return "none"
 
-    def statue_button_state(self, frame) -> str:
-        """判定 Construct → Statues 行动按钮态：orange(待二击确认) / red(亮红可点) / none(暗红或缺失)。"""
+    def find_statue_button(self, frame) -> tuple[str, tuple[int, int] | None]:
+        """在 Statues 页右侧按钮列动态定位行动按钮（抗页面上下滚动偏移）。
+
+        返回 (state, (cx, cy) 或 None)：
+        - state: 'orange'（待二击确认）/ 'red'（亮红可点）/ 'none'（暗红或未露出）
+        - (cx, cy): 按钮实际像素中心（直接可用于 device.click）。
+        """
         if frame is None or frame.size == 0:
-            return "none"
-        x1, y1, x2, y2 = self._viewport.xyxy(STATUE_ACTION_BOX, frame.shape[:2])
+            return "none", None
+        sx, sy = self._viewport.frame_scale(frame.shape[:2])
+        x1, y1, x2, y2 = self._viewport.xyxy(STATUE_ACTION_SEARCH_BOX, frame.shape[:2])
         patch = frame[y1:y2, x1:x2]
         if patch.size == 0:
-            return "none"
+            return "none", None
         b = patch[:, :, 0].astype(np.int16)
         g = patch[:, :, 1].astype(np.int16)
         r = patch[:, :, 2].astype(np.int16)
-        orange = float(((r > 190) & (g > 85) & (g < 155) & (b < 70)).mean())
-        if orange >= STATUE_ACTION_RED_MIN:
-            return "orange"
-        bright_red = float(((r > 135) & (g < 70) & (b < 70)).mean())
-        if bright_red >= STATUE_ACTION_RED_MIN:
-            return "red"
-        return "none"
 
-    def statue_button_ready(self, frame) -> bool:
-        """判定 Construct → Statues 行动按钮（Build/Gild/Platinize）是否为可点态（亮红或待确认橙）。"""
-        return self.statue_button_state(frame) in ("red", "orange")
+        min_w = max(40, int(round(145 * sx)))
+        max_w = max(min_w + 10, int(round(255 * sx)))
+        min_h = max(25, int(round(75 * sy)))
+        max_h = max(min_h + 10, int(round(175 * sy)))
+
+        masks = (
+            ("orange", ((r > 190) & (g > 85) & (g < 155) & (b < 70)).astype(np.uint8)),
+            ("red", ((r > 135) & (g < 70) & (b < 70)).astype(np.uint8)),
+        )
+        for state, mask in masks:
+            num, _labels, stats, _centroids = cv2.connectedComponentsWithStats(mask, connectivity=8)
+            best = None
+            for i in range(1, num):
+                bw = int(stats[i, cv2.CC_STAT_WIDTH])
+                bh = int(stats[i, cv2.CC_STAT_HEIGHT])
+                area = int(stats[i, cv2.CC_STAT_AREA])
+                if not (min_w <= bw <= max_w and min_h <= bh <= max_h):
+                    continue
+                if area / float(max(1, bw * bh)) < 0.58:
+                    continue
+                if best is None or area > best[0]:
+                    bx = int(stats[i, cv2.CC_STAT_LEFT])
+                    by = int(stats[i, cv2.CC_STAT_TOP])
+                    best = (area, x1 + bx + bw // 2, y1 + by + bh // 2)
+            if best is not None:
+                return state, (best[1], best[2])
+        return "none", None

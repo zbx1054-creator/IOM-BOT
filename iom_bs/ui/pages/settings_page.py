@@ -31,6 +31,7 @@ class SettingsPage(QWidget):
 
     config_changed = Signal()
     autostart_changed = Signal(bool)
+    export_game_json_requested = Signal()
 
     def __init__(self, cfg, parent=None):
         super().__init__(parent)
@@ -168,6 +169,13 @@ class SettingsPage(QWidget):
         self._gj_status.setObjectName("Faint")
         self._gj_status.setWordWrap(True)
         gj_foot.addWidget(self._gj_status, 1)
+        self._export_gj_btn = QPushButton("立即导出 JSON", self)
+        self._export_gj_btn.setObjectName("SoftBtn")
+        self._export_gj_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        self._export_gj_btn.setToolTip(
+            "立即前往游戏 Stats 页双击 Export，自动把最新存档 JSON 导出并写入脚本（logs\\game-stats.json）")
+        self._export_gj_btn.clicked.connect(self.export_game_json_requested.emit)
+        gj_foot.addWidget(self._export_gj_btn)
         open_gj = QPushButton("打开 JSON", self)
         open_gj.setObjectName("ToolBtn")
         open_gj.setCursor(Qt.CursorShape.PointingHandCursor)
@@ -229,6 +237,7 @@ class SettingsPage(QWidget):
         self._refresh_game_json_status()
 
     def _refresh_game_json_status(self):
+        self._gj_status.setStyleSheet("")
         rec, ok = load_game_json_cache(GAME_JSON_PATH)
         if not ok:
             self._gj_status.setText("尚未抓取过游戏 JSON（logs\\game-stats.json 未生成）")
@@ -239,6 +248,28 @@ class SettingsPage(QWidget):
         ver = rec.get("version") or "?"
         floor = int(float(((rec.get("data") or {}).get("stats") or {}).get("current_floor", 0) or 0))
         self._gj_status.setText("最新：%s · %s · 第 %d 层 · 下次：%s" % (fetched, ver, floor, nxt))
+
+    def set_game_json_busy(self, busy: bool, note: str = ""):
+        """同步立即导出按钮的禁用态与过程提示。"""
+        self._export_gj_btn.setEnabled(not busy)
+        self._export_gj_btn.setText("正在导出…" if busy else "立即导出 JSON")
+        if note:
+            self._gj_status.setStyleSheet("color:%s; font-size:11px;" % THEME.primary_pressed)
+            self._gj_status.setText(note)
+
+    def notify_game_json_synced(self, ok: bool, message: str = ""):
+        """导出完成（手动或轮前自动）后刷新状态文本与提示色。"""
+        self._export_gj_btn.setEnabled(True)
+        self._export_gj_btn.setText("立即导出 JSON")
+        if ok:
+            self._refresh_game_json_status()
+            stamp = time.strftime("%H:%M:%S")
+            tail = (" · " + message) if message else ""
+            self._gj_status.setStyleSheet("color:%s; font-size:11px;" % THEME.ok)
+            self._gj_status.setText("已导出 %s%s · %s" % (stamp, tail, self._gj_status.text()))
+        else:
+            self._gj_status.setStyleSheet("color:%s; font-size:11px;" % THEME.error)
+            self._gj_status.setText("导出失败：%s" % (message or "详见运行日志"))
 
     def _open_game_json(self):
         target = GAME_JSON_PATH if os.path.isfile(GAME_JSON_PATH) else os.path.dirname(GAME_JSON_PATH)

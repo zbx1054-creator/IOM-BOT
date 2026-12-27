@@ -91,10 +91,11 @@ class Engine(
     """识别引擎线程。on_log(text, item) / on_hit(name, total) 在后台线程里调用，
     界面层先塞队列再回主线程刷新。"""
 
-    def __init__(self, config, callbacks: EngineCallbacks):
+    def __init__(self, config, callbacks: EngineCallbacks, *, one_shot: str = ""):
         super().__init__(daemon=True)
         # 只持有运行期配置副本，界面修改后经 apply_config() 整体推送
         self._cfg = copy.deepcopy(dict(config))
+        self._one_shot = str(one_shot or "").strip().lower()
         self._lock = threading.Lock()
         # 锁顺序约定：_lock 只做配置/顺序快照；状态字段由 RunState 自己的锁保护；
         # 两者不嵌套持有，先短持释放一个锁，再获取另一个。
@@ -103,6 +104,11 @@ class Engine(
         self._resume_flag.set()
         self._callbacks = callbacks
         self._done_fired = False
+        self._force_game_json_sync = False
+        self._json_sync_notified = False
+        self._last_abort_msg = ""
+        self._last_game_json_error = ""
+        self._last_game_json_summary = ""
         self._pause_started_at = None
         self._pause_total = 0.0
         self._early_claimed = False
@@ -207,6 +213,10 @@ class Engine(
             self._apply_toggle(cmd.payload)
         elif kind == CommandKind.UPDATE_CONFIG:
             self.apply_config(cmd.payload)
+        elif kind == CommandKind.SYNC_GAME_JSON:
+            self._force_game_json_sync = True
+            self._game_json_ready_at = 0.0
+            self._log("游戏JSON 收到手动导出请求，将在当前步骤结束后立即执行")
         # START 由控制器新建引擎线程；运行中收到的 START 忽略
 
     def _apply_reorder(self, payload):
@@ -265,6 +275,34 @@ class Engine(
                 cb()
             except Exception:
                 pass
+
+    def _notify_json_synced(self, ok: bool, message: str = ""):
+        """通知界面最新一次游戏 JSON 导出结果（单次导出模式最多回调一次）。"""
+        if self._one_shot == "game_json":
+            if self._json_sync_notified:
+                return
+            self._json_sync_notified = True
+        cb = self._callbacks.on_json_synced
+        if cb is not None:
+            try:
+                cb(bool(ok), str(message or ""))
+            except Exception:
+                pass
+
+    def _run_forced_game_json_sync(self) -> bool:
+        """在主界面安全检查点执行一次即时游戏 JSON 导出，并回传结果。"""
+        self._force_game_json_sync = False
+        self._set_current("游戏JSON", "main")
+        self._state_update(step_index=1, step_total=1, step_label="导出存档 JSON")
+        try:
+            _, interval_min = self._game_json_cfg()
+            ok = self._sync_game_json(interval_min)
+        finally:
+            self._set_current(None, None)
+            self._state_update(step_index=0, step_total=0, step_label="")
+        if not ok:
+            self._notify_json_synced(False, self._last_game_json_error or "导出失败")
+        return ok
 
     def _note_pause_start(self):
         if not self._resume_flag.is_set() and self._pause_started_at is not None:
@@ -767,6 +805,8 @@ class Engine(
             if self.paused:
                 time.sleep(0.1)
                 continue
+            if self._force_game_json_sync:
+                return True
             if wake_when_scripts and self._enabled_gap_names():
                 return True
             remain = self._gap_remaining(deadline, pause_base)
@@ -848,6 +888,8 @@ class Engine(
 
     def _gap_other_ready(self, deadline, pause_base, templates, last_run,
                          next_check, once_done=None):
+        if self._force_game_json_sync:
+            return True
         if self._gap_remaining(deadline, pause_base) <= 3.0:
             return False
         cands, _ = self._due_gap_candidates(
@@ -857,6 +899,8 @@ class Engine(
     def _gap_short_wait(self, deadline, pause_base):
         """没有 Event 时短切片等待其他脚本冷却或下一次检查（空闲时响应观星 01/31 重跟与长按中心）。"""
         self._set_current(None, None)
+        if self._force_game_json_sync:
+            return not self._stop_flag.is_set() and not self._round_invalid
         remain = self._gap_remaining(deadline, pause_base)
         if remain > 3.0 and self._stargazing_gap_tick(remain):
             return not self._stop_flag.is_set() and not self._round_invalid
@@ -900,6 +944,14 @@ class Engine(
             remain = self._gap_remaining(deadline, pause_base)
             if remain <= 0:
                 break
+
+            if self._force_game_json_sync:
+                self._run_forced_game_json_sync()
+                event_enter = True
+                event_miss = 0
+                if self._stop_flag.is_set() or self._round_invalid:
+                    break
+                continue
 
             enabled = self._enabled_gap_names()
             if not enabled:
@@ -1021,10 +1073,13 @@ class Engine(
 
     def _prepare_run(self):
         """启动前准备：加载模板、连接 ADB、校准分辨率并拉起游戏；失败返回 None。"""
-        self._log("识别引擎已启动（ADB 模式）")
-        self._restore_gift_rest()
-        self._restore_codes_gate()
-        self._restore_game_json_gate()
+        if self._one_shot == "game_json":
+            self._log("游戏JSON 手动导出任务启动，正在连接模拟器…")
+        else:
+            self._log("识别引擎已启动（ADB 模式）")
+            self._restore_gift_rest()
+            self._restore_codes_gate()
+            self._restore_game_json_gate()
         templates, missing = load_templates()
         self._templates = templates
         self._prepared_templates = prepare_templates(templates)
@@ -1155,6 +1210,13 @@ class Engine(
                     return True
                 if self._gap_remaining(deadline, pause_base) <= 0:
                     return True
+                if self._force_game_json_sync:
+                    self._run_forced_game_json_sync()
+                    if self._stop_flag.is_set():
+                        return False
+                    if self._round_invalid:
+                        return True
+                    continue
                 names = self._enabled_gap_names()
                 if names:
                     self._log("间隔脚本已启用，开始间隔脚本循环：%s"
@@ -1221,6 +1283,12 @@ class Engine(
 
     def _advance_main_item(self, state, frame):
         """推进当前主队列子项；返回 False 表示主循环应停止。"""
+        if self._force_game_json_sync:
+            self._run_forced_game_json_sync()
+            if self._stop_flag.is_set():
+                return False
+            if self._round_invalid:
+                return True
         now = time.monotonic()
         with self._lock:
             profile = self._enabled_profile()
@@ -1277,6 +1345,7 @@ class Engine(
 
     def _handle_run_error(self, exc):
         err = " ".join(("%s: %s" % (type(exc).__name__, exc)).split())[:160]
+        self._last_abort_msg = err or "未知异常"
         self._cur_name = None
         self._clear_gap(phase="error", last_error=err or "未知异常",
                         round_display=None, round_pending=False,
@@ -1291,6 +1360,19 @@ class Engine(
         self._cur_name = None
         prepared = self._prepare_run()
         if prepared is None:
+            if self._one_shot == "game_json":
+                self._notify_json_synced(False, self._last_abort_msg or "连接模拟器失败")
+                self._fire_done()
+            return
+        if self._one_shot == "game_json":
+            try:
+                self._run_forced_game_json_sync()
+            except Exception as exc:
+                self._handle_run_error(exc)
+            finally:
+                self._consume_commands()
+                self._finish()
+                self._fire_done()
             return
         engine_cfg, templates = prepared
         interval = max(0.05, float(engine_cfg.get("interval_ms", 400)) / 1000.0)
@@ -1445,13 +1527,26 @@ class Engine(
         return self._run_sequence_action(name, item, templates, frame, hit, done)
 
     def _finish(self):
+        if self._one_shot == "game_json":
+            if not self._json_sync_notified:
+                self._notify_json_synced(
+                    False,
+                    self._last_abort_msg or self._last_game_json_error or "导出已中止",
+                )
+        elif self._force_game_json_sync:
+            self._force_game_json_sync = False
+            self._notify_json_synced(False, "引擎已停止，取消导出")
         self._state.finish()
         self._cur_name = None
-        self._log("识别引擎已停止")
+        if self._one_shot == "game_json":
+            self._log("游戏JSON 手动导出任务结束")
+        else:
+            self._log("识别引擎已停止")
 
     def _abort(self, message):
         """启动阶段就失败：说清原因，并把界面状态收回「已停止」。"""
         err = " ".join(str(message or "启动失败").split())[:160]
+        self._last_abort_msg = err
         self._cur_name = None
         self._clear_gap(phase="error", last_error=err, round_display=None,
                         round_pending=False, current_name="",

@@ -29,6 +29,7 @@ class EngineCallbacks:
     on_hit: Callable[[str, int], None]                # (name, total)
     on_done: Callable[[], None] | None = None
     on_item_off: Callable[[str], None] | None = None  # (name)
+    on_json_synced: Callable[[bool, str], None] | None = None  # (ok, message)
 
 
 @dataclass(frozen=True, slots=True)
@@ -98,6 +99,7 @@ class CommandKind(StrEnum):
     REORDER = "reorder"
     TOGGLE = "toggle"
     UPDATE_CONFIG = "update_config"
+    SYNC_GAME_JSON = "sync_game_json"
 
 
 @dataclass(frozen=True, slots=True)
