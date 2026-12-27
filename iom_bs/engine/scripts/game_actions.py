@@ -29,9 +29,10 @@ from ...vision import (
     FLOOR_GRID_DY, FLOOR_GRID_X, FLOOR_GRID_Y0, FLOOR_WORLD_POS,
     MAIN_AUTO_POS, MINECART_CLOSE_POS, MINECART_ENTRY_POS,
     MINECART_TAB_DX, MINECART_TAB_X0, MINECART_TAB_Y,
-    STARGAZING_ENTRY_POS, STARGAZING_HOLD_CENTER_POS,
-    STARGAZING_MENU_POS, STARGAZING_SCROLL_DOWN, STARGAZING_SCROLL_UP,
-    STARGAZING_TAB_POS, STARGAZING_WISH_POS, STARGAZING_WISH_ROTATION_POS,
+    STARGAZING_BLACK_HOLE_FEED_POS, STARGAZING_ENTRY_POS,
+    STARGAZING_HOLD_CENTER_POS, STARGAZING_MENU_POS, STARGAZING_SCROLL_DOWN,
+    STARGAZING_SCROLL_UP, STARGAZING_TAB_POS, STARGAZING_WISH_POS,
+    STARGAZING_WISH_ROTATION_POS,
     STATS_ENTRY_POS, STATS_EXPORT_POS, STATS_MENU_POS,
     STATS_SCROLL_END, STATS_SCROLL_START, STATS_SCROLL_TIMES,
     STATUE_ACTION_POS,
@@ -915,5 +916,56 @@ class GameActionsMixin:
                         if not self._sleep(0.48):
                             break
             return total_bought
+        finally:
+            self._stargazing_exit()
+
+    def _stargazing_read_black_hole(self, log_prefix: str = "Stargazing") -> tuple[list[dict] | None, str]:
+        """进入 Stargazing → Black Hole 子页识别当前等级的 3 项随机材料与持有/需求量。"""
+        if not self._stargazing_enter("black_hole", log_prefix):
+            return None, "无法进入 Black Hole 页面"
+        try:
+            frame = self._grab_checked(0.5)
+            if frame is None:
+                return None, "截不到图"
+            reqs, err = self._recognizer.read_black_hole_requirements(frame)
+            if reqs is None and self._sleep(0.45):
+                frame2 = self._grab_checked(0.45)
+                if frame2 is not None:
+                    frame = frame2
+                    reqs, err = self._recognizer.read_black_hole_requirements(frame2)
+            if reqs is None:
+                shot = self._recognizer.save_shot(
+                    frame, "Stargazing blackhole unread", force=True)
+                return None, ("%s%s" % (err or "识别失败", (" ｜ 截图：" + shot) if shot else ""))
+            return reqs, ""
+        finally:
+            self._stargazing_exit()
+
+    def _stargazing_feed_black_hole(self, log_prefix: str = "Stargazing") -> bool:
+        """进入 Black Hole 子页复核 3 项材料全部达标后点击 Feed 按钮。"""
+        if not self._stargazing_enter("black_hole", log_prefix):
+            return False
+        try:
+            frame = self._grab_checked(0.5)
+            if frame is None:
+                return False
+            reqs, err = self._recognizer.read_black_hole_requirements(frame)
+            if reqs is None:
+                shot = self._recognizer.save_shot(
+                    frame, "Stargazing blackhole feed unread", force=True)
+                self._log("%s 黑洞喂养前复核失败：%s%s"
+                          % (log_prefix, err, (" ｜ 截图：" + shot) if shot else ""))
+                return False
+            if not all(r["cur"] >= r["need"] for r in reqs):
+                self._log("%s 黑洞喂养前复核尚有材料未满，取消点击 Feed" % log_prefix)
+                return False
+            # 双保险：按钮亮色或三槽已明确 100% 达标才点
+            if not self._recognizer.black_hole_feed_ready(frame):
+                self._log("%s 黑洞三项材料已全部 100%% 达标，尝试点击 Feed" % log_prefix)
+            self._click(*self._scale_point(STARGAZING_BLACK_HOLE_FEED_POS), press_ms=160)
+            if not self._sleep(0.95):
+                return False
+            self._log("%s 已点击黑洞 Feed 喂养" % log_prefix)
+            return True
         finally:
             self._stargazing_exit()

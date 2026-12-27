@@ -8,6 +8,7 @@ import re
 import cv2
 import numpy as np
 
+from ...game_json import parse_game_number
 from ...stargazing import REGULAR_UPGRADE_NAMES, SUPER_STAR_UPGRADE_NAMES
 from ...statues import STAR_INDEX, STAR_NAMES
 from ...vision import (
@@ -19,7 +20,10 @@ from ...vision import (
     STAR_SUPER_BUY_DY, STAR_SUPER_BUY_HALF_H, STAR_SUPER_BUY_HALF_W, STAR_SUPER_BUY_X,
     STAR_UPG_BUY_DY, STAR_UPG_BUY_HALF_H, STAR_UPG_BUY_HALF_W, STAR_UPG_BUY_X,
     STARGAZING_BLACK_HOLE_FEED_BOX,
+    STARGAZING_BLACK_HOLE_ICON_BOXES, STARGAZING_BLACK_HOLE_ICON_MARGIN_MIN,
+    STARGAZING_BLACK_HOLE_ICON_SCORE_MIN, STARGAZING_BLACK_HOLE_TEXT_BOXES,
     STARGAZING_WISH_BOX, STARGAZING_WISH_RED_MIN,
+    load_black_hole_icons,
 )
 from .base import RecognizerBase
 
@@ -56,9 +60,116 @@ class StargazingRecognizer(RecognizerBase):
         return red >= STARGAZING_WISH_RED_MIN
 
     def black_hole_feed_ready(self, frame) -> bool:
-        """预留：判定 Black Hole 页右下 Feed 按钮是否亮红可点。"""
-        red, _g = self._sg_btn_ratios(frame, STARGAZING_BLACK_HOLE_FEED_BOX)
-        return red >= STAR_BUY_RED_MIN
+        """判定 Black Hole 页右下 Feed 按钮是否处于可点亮态（亮红或亮绿，排除暗灰）。"""
+        red, green = self._sg_btn_ratios(frame, STARGAZING_BLACK_HOLE_FEED_BOX)
+        return red >= STAR_BUY_RED_MIN or green >= STAR_BUY_GREEN_MIN
+
+    def _match_bh_icon(self, roi_bgr, icon_map: dict[str, np.ndarray]) -> tuple[str | None, float, float]:
+        """用 Alpha 掩码灰度 TM_CCOEFF_NORMED 匹配黑洞槽位图标（对未达标暗态完全免疫）。"""
+        if roi_bgr is None or roi_bgr.size == 0 or not icon_map:
+            return None, 0.0, 0.0
+        roi_gray = cv2.cvtColor(roi_bgr, cv2.COLOR_BGR2GRAY)
+        ky = max(0.25, float(self._viewport.ky))
+        scales = (1.9 * ky, 2.0 * ky, 2.1 * ky)
+        scored: list[tuple[float, str]] = []
+        for name, tpl in icon_map.items():
+            if tpl is None or tpl.size == 0:
+                continue
+            if tpl.ndim == 3 and tpl.shape[2] == 4:
+                mask0 = (tpl[:, :, 3] > 128).astype(np.uint8) * 255
+                gray0 = cv2.cvtColor(tpl[:, :, :3], cv2.COLOR_BGR2GRAY)
+            else:
+                gray0 = cv2.cvtColor(tpl, cv2.COLOR_BGR2GRAY) if tpl.ndim == 3 else tpl
+                mask0 = None
+            best = -1.0
+            for sc in scales:
+                tw = int(round(gray0.shape[1] * sc))
+                th = int(round(gray0.shape[0] * sc))
+                if tw < 8 or th < 8 or tw > roi_gray.shape[1] or th > roi_gray.shape[0]:
+                    continue
+                g = cv2.resize(gray0, (tw, th), interpolation=cv2.INTER_NEAREST)
+                m = (cv2.resize(mask0, (tw, th), interpolation=cv2.INTER_NEAREST)
+                     if mask0 is not None else None)
+                if m is not None and m.any():
+                    res = cv2.matchTemplate(roi_gray, g, cv2.TM_CCOEFF_NORMED, mask=m)
+                else:
+                    res = cv2.matchTemplate(roi_gray, g, cv2.TM_CCOEFF_NORMED)
+                val = float(np.nanmax(res))
+                if val > best:
+                    best = val
+            scored.append((best, name))
+        if not scored:
+            return None, 0.0, 0.0
+        scored.sort(reverse=True)
+        top_score, top_name = scored[0]
+        second_score = scored[1][0] if len(scored) > 1 else 0.0
+        return top_name, top_score, (top_score - second_score)
+
+    def _ocr_bh_pair(self, frame, base_box) -> tuple[float | None, float | None, str]:
+        """读取黑洞单槽下方的「当前持有 / 需求总量」两行数字（亮度归一化兼容暗态）。"""
+        x1, y1, x2, y2 = self._viewport.xyxy(base_box, frame.shape[:2])
+        crop = frame[y1:y2, x1:x2]
+        if crop.size == 0:
+            return None, None, ""
+        norm = cv2.normalize(crop, None, 0, 255, cv2.NORM_MINMAX)
+        big = cv2.resize(norm, (0, 0), fx=3, fy=3, interpolation=cv2.INTER_CUBIC)
+        lines = sorted(self._rapid_ocr_lines(big), key=lambda it: it[1])
+        texts = [str(it[4] or "").strip() for it in lines if str(it[4] or "").strip()]
+        raw = " | ".join(texts)
+        if not texts:
+            return None, None, raw
+        # 优先按「/」拆分，若 OCR 漏掉斜杠则直接按上下两行分别解析
+        joined = "".join(texts).replace(" ", "")
+        if "/" in joined:
+            parts = [p for p in joined.split("/") if p]
+            if len(parts) >= 2:
+                return parse_game_number(parts[0]), parse_game_number(parts[1]), raw
+        if len(texts) >= 2:
+            p0 = texts[0].replace(" ", "").strip("/")
+            p1 = texts[1].replace(" ", "").strip("/")
+            return parse_game_number(p0), parse_game_number(p1), raw
+        return None, None, raw
+
+    def read_black_hole_requirements(self, frame) -> tuple[list[dict] | None, str]:
+        """读取 Black Hole 子页「The Black Hole Craves...」3 项随机需求（1 矿脉 + 2 星星）。
+
+        返回 ([{"kind": "vein"|"star", "name": str, "cur": float, "need": float, "score": float}, ...], 错误说明)。
+        """
+        if frame is None or frame.size == 0:
+            return None, "画面为空"
+        vein_icons, star_icons = load_black_hole_icons()
+        if not vein_icons or not star_icons:
+            return None, "缺少 templates\\blackhole 图标模板"
+
+        early_stars = {k: v for k, v in star_icons.items() if STAR_INDEX.get(k, 99) < 12}
+        late_stars = {k: v for k, v in star_icons.items() if STAR_INDEX.get(k, -1) >= 12}
+        slot_specs = (
+            ("vein", vein_icons),
+            ("star", early_stars or star_icons),
+            ("star", late_stars or star_icons),
+        )
+        out: list[dict] = []
+        for idx, (kind, icon_map) in enumerate(slot_specs):
+            x1, y1, x2, y2 = self._viewport.xyxy(
+                STARGAZING_BLACK_HOLE_ICON_BOXES[idx], frame.shape[:2])
+            roi = frame[y1:y2, x1:x2]
+            name, score, margin = self._match_bh_icon(roi, icon_map)
+            if (not name
+                    or score < STARGAZING_BLACK_HOLE_ICON_SCORE_MIN
+                    or margin < STARGAZING_BLACK_HOLE_ICON_MARGIN_MIN):
+                return None, ("槽位 %d 图标匹配不可靠（最佳=%s 得分=%.3f 领先=%.3f）"
+                              % (idx + 1, name or "无", score, margin))
+            cur_v, need_v, raw_txt = self._ocr_bh_pair(frame, STARGAZING_BLACK_HOLE_TEXT_BOXES[idx])
+            if cur_v is None or need_v is None or need_v <= 0:
+                return None, ("槽位 %d（%s）数值 OCR 失败（%r）" % (idx + 1, name, raw_txt))
+            out.append({
+                "kind": kind,
+                "name": name,
+                "cur": float(cur_v),
+                "need": float(need_v),
+                "score": float(score),
+            })
+        return out, ""
 
     def read_first_star_sighting_floor(self, frame) -> int | None:
         """读取 Stars 子页首卡（Aries）的 Sighting: Floor N，用于零滚动反推 Set A~E。"""

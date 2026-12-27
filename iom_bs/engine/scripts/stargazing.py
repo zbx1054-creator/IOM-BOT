@@ -34,6 +34,8 @@ def _empty_stargazing_state() -> dict:
         "last_rotation_slot": "",
         "ctrl_s_confirmed": False,
         "ctrl_s_wish_locked_rot": "",
+        "bh_cached_level": -1,
+        "bh_cached_reqs": [],
         "last_wiki_attempt_at": 0.0,
     }
 
@@ -57,6 +59,8 @@ def _load_stargazing_state(path: str | None = None) -> dict:
         "last_rotation_slot": str(raw.get("last_rotation_slot") or ""),
         "ctrl_s_confirmed": bool(raw.get("ctrl_s_confirmed", False)),
         "ctrl_s_wish_locked_rot": str(raw.get("ctrl_s_wish_locked_rot") or ""),
+        "bh_cached_level": int(raw.get("bh_cached_level", -1) if raw.get("bh_cached_level") is not None else -1),
+        "bh_cached_reqs": list(raw.get("bh_cached_reqs") or []),
         "last_wiki_attempt_at": float(raw.get("last_wiki_attempt_at", 0.0) or 0.0),
     }
 
@@ -379,6 +383,115 @@ class StargazingScriptMixin:
 
         return bought_any, took_vein_farm
 
+    def _stargazing_run_black_hole(self, item: dict, stats: dict, prog, af_item: dict,
+                                   json_fetched_at: float, state: dict, sg_data: dict):
+        """黑洞全自动闭环（不切换合约）：识别 3 项随机需求 → 缺矿脉联动刷矿 / 缺星联动刷星 → 全齐 Feed 复核 +1。"""
+        bh_cfg = item.get("black_hole") or {}
+        bh_goal = max(1, min(30, int(bh_cfg.get("target_level", 1) or 1)))
+        cur_bh = int(prog.black_hole_level)
+
+        if cur_bh >= bh_goal:
+            self._log("Stargazing 黑洞已达成目标等级（Lv %d/%d），归位并关闭 Stargazing"
+                      % (cur_bh, bh_goal))
+            self._autofarm_apply_finish_default(af_item, stats, log_prefix="Stargazing")
+            state["bh_cached_level"] = -1
+            state["bh_cached_reqs"] = []
+            _save_stargazing_state(state)
+            self._disable_item(STARGAZING_ITEM)
+            return
+
+        # 1) 同级优先复用缓存的 3 项需求名称与需求量（无需反复进 Black Hole 页）；换级或无缓存则进页识别
+        reqs = None
+        if int(state.get("bh_cached_level", -1)) == cur_bh and len(state.get("bh_cached_reqs") or []) == 3:
+            reqs = state["bh_cached_reqs"]
+        else:
+            fresh, err = self._stargazing_read_black_hole("Stargazing")
+            if fresh is None:
+                self._log("Stargazing 黑洞 Lv %d 需求读取失败：%s" % (cur_bh, err))
+                return
+            reqs = [{"kind": r["kind"], "name": r["name"], "need": float(r["need"])} for r in fresh]
+            state["bh_cached_level"] = cur_bh
+            state["bh_cached_reqs"] = reqs
+            _save_stargazing_state(state)
+            summary = "、".join("%s %s" % (r["name"], format_game_number(r["need"])) for r in reqs)
+            self._log("Stargazing 黑洞 Lv %d→%d 识别需求：%s" % (cur_bh, cur_bh + 1, summary))
+
+        # 2) 一次打开矿车批量查这 3 项当前持有量
+        mc_reqs = []
+        for r in reqs:
+            loc = _minecart_location(r["kind"], r["name"])
+            if loc is not None:
+                mc_reqs.append((r["kind"], r["name"], loc[0], loc[1]))
+        holdings, mc_err = self._read_minecart_batch(mc_reqs, log_prefix="Stargazing")
+        if mc_err:
+            self._log("Stargazing 黑洞读矿车失败（%s），本轮跳过" % mc_err)
+            return
+
+        missing_veins = []
+        missing_stars = []
+        for r in reqs:
+            cur_v = holdings.get((r["kind"], r["name"]))
+            if cur_v is None:
+                self._log("Stargazing 黑洞矿车读数缺失（%s），本轮跳过" % r["name"])
+                return
+            if float(cur_v) < float(r["need"]):
+                delta = float(r["need"]) - float(cur_v)
+                if r["kind"] == "vein":
+                    missing_veins.append((r["name"], delta, float(cur_v), float(r["need"])))
+                else:
+                    missing_stars.append((r["name"], delta, float(cur_v), float(r["need"])))
+
+        # 3) 三项全齐 → 进 Black Hole 页复核并 Feed → 刷新 Game JSON 确认 black_hole_level +1
+        if not missing_veins and not missing_stars:
+            self._log("Stargazing 黑洞 Lv %d→%d 三项材料已全部满足，前往 Feed" % (cur_bh, cur_bh + 1))
+            if not self._stargazing_feed_black_hole("Stargazing"):
+                return
+            _, interval_min = self._game_json_cfg()
+            self._sync_game_json(interval_min)
+            rec2, ok2 = load_game_json_cache(GAME_JSON_PATH)
+            if ok2 and isinstance((rec2.get("data") or {}).get("stats"), dict):
+                prog2 = read_stargazing_progress(rec2["data"]["stats"])
+                if prog2.black_hole_level > cur_bh:
+                    self._record_hits(STARGAZING_ITEM, 1)
+                    state["bh_cached_level"] = -1
+                    state["bh_cached_reqs"] = []
+                    _save_stargazing_state(state)
+                    self._log("Stargazing 黑洞升级确认成功（Lv %d → Lv %d）"
+                              % (cur_bh, prog2.black_hole_level))
+                    if prog2.black_hole_level >= bh_goal:
+                        self._autofarm_apply_finish_default(
+                            af_item, rec2["data"]["stats"], log_prefix="Stargazing")
+                        self._disable_item(STARGAZING_ITEM)
+                        self._log("Stargazing 黑洞已达成目标 %d 级，已归位并自动关闭" % bh_goal)
+                else:
+                    self._log("Stargazing 黑洞点击 Feed 后等级未变化，下轮复核")
+            return
+
+        # 4) 缺矿脉 → 优先联动 AutoFarm（黑洞阶段合约已满，不触发合约切换）
+        if missing_veins:
+            v_name, _delta, cur_v, need_v = missing_veins[0]
+            self._log("Stargazing 黑洞缺矿脉 %s（%s / %s），联动刷取矿脉"
+                      % (v_name, format_game_number(cur_v), format_game_number(need_v)))
+            calc, _chg = self._autofarm_apply_target(
+                "vein", v_name, stats, af_item, json_fetched_at)
+            if calc.unlocked and calc.best_floor is not None:
+                self._farm_owner_this_round = STARGAZING_ITEM
+                self._stargazing_hold_center_active = False
+                self._stargazing_needs_rotation_follow = False
+            return
+
+        # 5) 矿脉已齐、缺星星 → 联动观星刷星（不触发合约切换）
+        star_names = [s[0] for s in missing_stars]
+        s0_name, _sd, s0_cur, s0_need = missing_stars[0]
+        self._log("Stargazing 黑洞矿脉已齐，缺星星 %s（%s / %s），联动刷星"
+                  % (s0_name, format_game_number(s0_cur), format_game_number(s0_need)))
+        bh_sg_item = dict(item)
+        bh_sg_item["switch_contract_before_star"] = False
+        self._stargazing_farm_candidates(
+            star_names, stats, bh_sg_item, json_fetched_at, state, sg_data,
+            owner_name=STARGAZING_ITEM, log_prefix="Stargazing",
+        )
+
     def _run_stargazing_action(self, name, item, last_run, done):
         last_run[name] = time.monotonic()
 
@@ -401,17 +514,11 @@ class StargazingScriptMixin:
         prog = read_stargazing_progress(stats)
         af_item = self._item_cfg(AUTOFARM_ITEM)
 
-        # ---- 1) 黑洞模式（预留骨架与最高优先级互斥）
+        # ---- 1) 黑洞优先模式（完整闭环，互斥暂停雕像与普通/超新星升级，不碰合约）
         bh_cfg = item.get("black_hole") or {}
         if bool(bh_cfg.get("enabled", False)):
-            bh_goal = max(1, min(30, int(bh_cfg.get("target_level", 1) or 1)))
-            if prog.black_hole_level >= bh_goal:
-                self._log("Stargazing 黑洞已达成目标等级（%d/%d），已自动关闭黑洞模式"
-                          % (prog.black_hole_level, bh_goal))
-            else:
-                self._farm_owner_this_round = STARGAZING_ITEM
-                self._log("Stargazing 黑洞模式已开启（当前 %d 级 / 目标 %d 级）：已互斥暂停雕像与普通/超新星升级（黑洞 3 项随机材料识别接口已预留，待游戏解锁后接入）"
-                          % (prog.black_hole_level, bh_goal))
+            self._stargazing_run_black_hole(
+                item, stats, prog, af_item, json_fetched_at, state, sg_data)
             return self._finish_action(name, done)
 
         # ---- 2) 普通升级 & 超新星升级

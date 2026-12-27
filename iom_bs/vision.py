@@ -306,6 +306,7 @@ def template_at_scale(template, scale, near_one=1e-6):
 DIGIT_DIR = os.path.join(TEMPLATE_DIR, "digits")
 LOOTBUG_DIGIT_DIR = os.path.join(TEMPLATE_DIR, "LootbugCounterDigits")
 ESSENCE_ICON_DIR = os.path.join(TEMPLATE_DIR, "essence")
+BLACK_HOLE_ICON_DIR = os.path.join(TEMPLATE_DIR, "blackhole")
 
 
 def load_digit_templates():
@@ -333,6 +334,48 @@ def load_lootbug_counter_digits():
 def load_essence_icons():
     """读 templates\\essence 下的 Essence 种类图标，键名与种类名一致（Soft/Dense…）。"""
     return _load_images_from_dir(ESSENCE_ICON_DIR)
+
+
+_BLACK_HOLE_ICONS_CACHE = None
+
+
+def load_black_hole_icons() -> tuple[dict[str, np.ndarray], dict[str, np.ndarray]]:
+    """读 templates\\blackhole 下的 21 矿脉与 23 星星 RGBA 图标（按需缓存）。
+
+    返回 ({vein_name: rgba}, {star_name: rgba})。
+    """
+    global _BLACK_HOLE_ICONS_CACHE
+    if _BLACK_HOLE_ICONS_CACHE is not None:
+        return _BLACK_HOLE_ICONS_CACHE
+    veins: dict[str, np.ndarray] = {}
+    stars: dict[str, np.ndarray] = {}
+    if os.path.isdir(BLACK_HOLE_ICON_DIR):
+        for fn in sorted(os.listdir(BLACK_HOLE_ICON_DIR)):
+            if not fn.lower().endswith(".png"):
+                continue
+            path = os.path.join(BLACK_HOLE_ICON_DIR, fn)
+            try:
+                raw = np.fromfile(path, dtype=np.uint8)
+                img = cv2.imdecode(raw, cv2.IMREAD_UNCHANGED)
+            except Exception:
+                img = None
+            if img is None:
+                continue
+            stem = os.path.splitext(fn)[0]
+            if stem.startswith("veins-"):
+                # veins-deepsea-vein -> Deep Sea Vein；veins-valley-vein -> Valley Vein
+                slug = stem[len("veins-"):]
+                if slug == "deepsea-vein":
+                    name = "Deep Sea Vein"
+                else:
+                    name = " ".join(w.capitalize() for w in slug.split("-"))
+                veins[name] = img
+            elif stem.startswith("stars-"):
+                slug = stem[len("stars-"):]
+                name = slug.capitalize()
+                stars[name] = img
+    _BLACK_HOLE_ICONS_CACHE = (veins, stars)
+    return veins, stars
 
 
 EVENT_GOLD_RATIO = 0.20
@@ -903,7 +946,19 @@ STARGAZING_SCROLL_UP = ((540, 620), (540, 1360))
 # 主界面屏幕中心长按（+25% 刷星效率，10 秒分段）
 STARGAZING_HOLD_CENTER_POS = (540, 960)
 STARGAZING_HOLD_SEGMENT_SECONDS = 10.0
-# Black Hole（预留）Feed 按钮坐标
+# Black Hole（黑洞）3 槽图标与数值框及 Feed 按钮（基准 1080×1920，已基于 54_Stargazing_BlackHole.png 离线实测）
+STARGAZING_BLACK_HOLE_ICON_BOXES = (
+    (75, 1410, 200, 1515),                     # 槽 1：随机 Vein（Stone..Neon Vein）
+    (245, 1410, 370, 1515),                    # 槽 2：随机前期星（Aries..Pisces）
+    (415, 1410, 540, 1515),                    # 槽 3：随机后期星（Ophiuchus..Cetus）
+)
+STARGAZING_BLACK_HOLE_TEXT_BOXES = (
+    (68, 1515, 206, 1602),
+    (238, 1515, 376, 1602),
+    (408, 1515, 546, 1602),
+)
+STARGAZING_BLACK_HOLE_ICON_SCORE_MIN = 0.78
+STARGAZING_BLACK_HOLE_ICON_MARGIN_MIN = 0.12
 STARGAZING_BLACK_HOLE_FEED_POS = (860, 1505)
 STARGAZING_BLACK_HOLE_FEED_BOX = (780, 1457, 941, 1553)
 

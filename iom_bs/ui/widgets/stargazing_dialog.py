@@ -349,7 +349,7 @@ class StargazingParamWidget(QWidget):
         self._tabs.addTab(self._build_drones_tab(), "无人机与炸弹")
         self._tabs.addTab(self._build_regular_tab(), "普通升级")
         self._tabs.addTab(self._build_super_tab(), "超新星升级")
-        self._tabs.addTab(self._build_blackhole_tab(), "黑洞（预留）")
+        self._tabs.addTab(self._build_blackhole_tab(), "黑洞")
         root.addWidget(self._tabs, 1)
 
     # ------------------------------------------------------------ Tab 1: 刷星星
@@ -756,7 +756,7 @@ class StargazingParamWidget(QWidget):
         cl.setContentsMargins(14, 12, 14, 12)
         cl.setSpacing(10)
 
-        self._bh_enabled = QCheckBox("启用黑洞优先模式（预留框架：开启后自动暂停雕像建造与普通/超新星升级）", card)
+        self._bh_enabled = QCheckBox("启用黑洞优先模式（开启后自动暂停雕像建造与普通/超新星升级）", card)
         self._bh_enabled.setChecked(bool(bh.get("enabled", False)))
         cl.addWidget(self._bh_enabled)
 
@@ -779,8 +779,8 @@ class StargazingParamWidget(QWidget):
         cl.addWidget(status_lbl)
 
         note = QLabel(
-            "说明：黑洞每级所需 1 种随机 Vein + 1 颗前期星 + 1 颗后期星由账号随机生成。"
-            "目前已完成互斥调度与 Feed 按钮坐标预留；等你游戏解锁黑洞页面并采图后，补齐 3 项随机材料识别即可全自动联动挖矿与刷星喂养。",
+            "说明：自动识别 Black Hole 页面 3 项随机需求（1 矿脉 + 2 星星）并同级缓存：缺矿脉自动联动刷矿（V3.4.6），"
+            "缺星自动联动刷星（不触发合约切换），三项集齐后自动点击 Feed 并刷新 Game JSON 复核等级 +1；达成目标等级后自动归位。",
             card,
         )
         note.setObjectName("Faint")
