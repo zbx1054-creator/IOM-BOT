@@ -47,6 +47,27 @@ from .state import MainRoundState, RunState
 GAP_ONCE_ITEMS = {ARCANIST_ITEM}
 
 
+def pop_first_matching_entry(container: dict, path_keys: tuple[str, ...], entry: dict) -> bool:
+    """在嵌套字典的指定列表键中按值移除第一条匹配项，返回是否成功移除。"""
+    if not isinstance(container, dict) or not path_keys:
+        return False
+    cur = container
+    for key in path_keys[:-1]:
+        if not isinstance(cur, dict):
+            return False
+        cur = cur.get(key)
+    if not isinstance(cur, dict):
+        return False
+    lst = cur.get(path_keys[-1])
+    if not isinstance(lst, list):
+        return False
+    for idx, elem in enumerate(lst):
+        if elem == entry:
+            lst.pop(idx)
+            return True
+    return False
+
+
 def build_runtime_config(cfg) -> dict:
     """把 Config 转成 Engine 运行期配置（items 为合并用户选项后的基准几何）。"""
     data = cfg.to_dict()
@@ -454,6 +475,20 @@ class Engine(
             except Exception:
                 pass
 
+    def _pop_queue_entry(self, name: str, path_keys: tuple[str, ...], entry: dict) -> bool:
+        """从某脚本队列中移除已完成条目，并同步通知主线程更新 config.json。"""
+        keys = tuple(str(k) for k in path_keys)
+        snap = copy.deepcopy(entry)
+        with self._lock:
+            item = (self._cfg.get("items") or {}).get(name)
+            removed = pop_first_matching_entry(item, keys, snap)
+        if removed and self._callbacks.on_queue_pop is not None:
+            try:
+                self._callbacks.on_queue_pop(name, keys, snap)
+            except Exception:
+                pass
+        return removed
+
     def _gap_seconds_now(self):
         """当前配置下的执行间隔（秒），每轮结束前重读，运行中改也能生效。"""
         with self._lock:
@@ -554,7 +589,8 @@ class Engine(
         action = str(item.get("action", "")).lower()
         if action in ("grid_click", "bomb_grid", "event_farm",
                       "clear_card_popups", "essence_balance", "codes_redeem",
-                      "auto_farm", "construct_statue", "stargazing"):
+                      "lootbug_collect", "auto_farm", "construct_statue",
+                      "stargazing"):
             return True
         return (templates.get(item.get("trigger") or name) is not None
                 or bool(item.get("trigger_pos")))
@@ -1436,8 +1472,8 @@ class Engine(
         trigger_pos = item.get("trigger_pos")
         if (action not in ("grid_click", "bomb_grid", "event_farm",
                            "clear_card_popups", "essence_balance",
-                           "codes_redeem", "auto_farm", "construct_statue",
-                           "stargazing")
+                           "codes_redeem", "lootbug_collect", "auto_farm",
+                           "construct_statue", "stargazing")
                 and trigger is None and not trigger_pos):
             return None, {"status": "not_ready", "attempted": False}
 
@@ -1467,6 +1503,9 @@ class Engine(
             return self._run_arcanist_action(name, item, last_run, done)
         if action == "codes_redeem":
             return self._run_codes_action(name, item, last_run, done)
+        if action == "lootbug_collect":
+            return self._run_lootbug_action(name, item, last_run, done,
+                                            frame=frame)
         if action == "auto_farm":
             return self._run_autofarm_action(name, item, last_run, done)
         if action == "construct_statue":

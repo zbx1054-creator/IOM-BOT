@@ -263,6 +263,42 @@ class StargazingScriptMixin:
         )
         return picked is not None
 
+    def _stargazing_prune_completed_upgrade_queues(self, sg_item: dict, prog, sg_data: dict):
+        """把普通升级 / 超新星升级队列中已达到目标等级的条目自动移除并落盘。"""
+        reg_cfg = (sg_item or {}).get("regular_upgrades") or {}
+        if bool(reg_cfg.get("enabled", False)) and str(reg_cfg.get("mode") or "queue") == "queue":
+            by_name = {e["name"]: e for e in (sg_data.get("regular_upgrades") or [])}
+            for entry in list(reg_cfg.get("queue") or []):
+                nm = str(entry.get("name") or "")
+                e = by_name.get(nm)
+                if e is None:
+                    continue
+                idx = int(e["index"])
+                cap = regular_upgrade_cap(idx, prog, e)
+                if cap <= 0:
+                    continue
+                goal = min(cap, max(1, int(entry.get("target_level", cap) or cap)))
+                if prog.regular_levels[idx] >= goal:
+                    if self._pop_queue_entry(STARGAZING_ITEM, ("regular_upgrades", "queue"), entry):
+                        self._log("Stargazing 普通升级 %s 已达目标 Lv %d，已从队列移除" % (nm, goal))
+
+        ss_cfg = (sg_item or {}).get("super_star_upgrades") or {}
+        if bool(ss_cfg.get("enabled", False)) and str(ss_cfg.get("mode") or "queue") == "queue":
+            by_name = {e["name"]: e for e in (sg_data.get("super_star_upgrades") or [])}
+            for entry in list(ss_cfg.get("queue") or []):
+                nm = str(entry.get("name") or "")
+                e = by_name.get(nm)
+                if e is None:
+                    continue
+                idx = int(e["index"])
+                cap = int(e.get("max_level", 1) or 1) if super_star_upgrade_unlocked(idx, prog, e) else 0
+                if cap <= 0:
+                    continue
+                goal = min(cap, max(1, int(entry.get("target_level", cap) or cap)))
+                if prog.super_star_levels[idx] >= goal:
+                    if self._pop_queue_entry(STARGAZING_ITEM, ("super_star_upgrades", "queue"), entry):
+                        self._log("Stargazing 超新星升级 %s 已达目标 Lv %d，已从队列移除" % (nm, goal))
+
     def _stargazing_run_upgrades(self, sg_item: dict, stats: dict, sg_data: dict,
                                  af_item: dict, json_fetched_at: float) -> tuple[bool, bool]:
         """执行普通升级（Upgrades）与超新星升级（Super Stars）检查与购买。
@@ -522,6 +558,8 @@ class StargazingScriptMixin:
             return self._finish_action(name, done)
 
         # ---- 2) 普通升级 & 超新星升级
+        self._stargazing_prune_completed_upgrade_queues(item, prog, sg_data)
+        item = self._item_cfg(name)
         bought_upg, took_vein_farm = self._stargazing_run_upgrades(
             item, stats, sg_data, af_item, json_fetched_at)
         if bought_upg:
@@ -533,6 +571,8 @@ class StargazingScriptMixin:
                 stats = rec["data"]["stats"]
                 json_fetched_at = float(rec.get("fetched_at", 0.0) or 0.0)
                 prog = read_stargazing_progress(stats)
+                self._stargazing_prune_completed_upgrade_queues(
+                    self._item_cfg(name), prog, sg_data)
         if took_vein_farm:
             return self._finish_action(name, done)
 
@@ -585,6 +625,8 @@ class StargazingScriptMixin:
                     self._log("Stargazing 跳过未解锁星星 %s（当前 0 级）" % nm)
                     continue
                 if cur_lv >= goal_lv:
+                    if self._pop_queue_entry(STARGAZING_ITEM, ("star_queue",), entry):
+                        self._log("Stargazing %s 已达目标 %d 级，已从队列移除" % (nm, goal_lv))
                     continue
                 # 边刷边升：够升 ≥1 级立刻顺手进 Stars 页连点升到当前可升上限（≤ goal_lv）
                 if cur_val is not None:
@@ -596,7 +638,8 @@ class StargazingScriptMixin:
                             self._record_hits(name, actual)
                             cur_lv += actual
                             if cur_lv >= goal_lv:
-                                self._log("Stargazing %s 已升至目标 %d 级，切换下一颗" % (nm, goal_lv))
+                                self._pop_queue_entry(STARGAZING_ITEM, ("star_queue",), entry)
+                                self._log("Stargazing %s 已升至目标 %d 级，已从队列移除" % (nm, goal_lv))
                                 continue
                 remaining_stars.append(nm)
             else:
@@ -606,11 +649,9 @@ class StargazingScriptMixin:
                 target_amt = parse_game_number(entry.get("target_amount"))
                 if target_amt is not None and target_amt > 0 and cur_val is not None:
                     if cur_val >= target_amt:
-                        self._log("Stargazing %s 已达标（%s ≥ %s），切换下一颗"
+                        self._log("Stargazing %s 已达标（%s ≥ %s），已从队列移除"
                                   % (nm, format_game_number(cur_val), format_game_number(target_amt)))
-                        completed_amt_set.add(key)
-                        state["completed_amount_keys"].append(key)
-                        _save_stargazing_state(state)
+                        self._pop_queue_entry(STARGAZING_ITEM, ("star_queue",), entry)
                         continue
                 remaining_stars.append(nm)
 

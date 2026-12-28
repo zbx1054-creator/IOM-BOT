@@ -54,14 +54,9 @@ def _fixed_geometry():
             ],
         },
         "Lootbug": {
-            "action": "sequence", "trigger": "Lootbug",
-            "trigger_pos": [575, 983], "drift_threshold": 150,
-            "threshold": 0.85, "cooldown": 0.0,
-            "sequence": [
-                {"desc": "点中间那只 Lootbug", "pos": [575, 983],
-                 "skip_if": "BuyChecked", "skip_if_timeout": 0.25},
-                {"desc": "点 Buy Checked", "pos": [491, 738], "wait": 0.3},
-            ],
+            "action": "lootbug_collect",
+            "drift_threshold": 150,
+            "cooldown": 0.0,
         },
         "Founder&Lootfrog": {
             "action": "grid_click", "rect": [158, 372, 816, 515],
@@ -891,6 +886,15 @@ CRAFT_MAX_GREEN_MIN = 0.25
 CRAFT_ALL_POS = (770, 1723)
 CRAFT_ALL_BOX = (664, 1680, 874, 1756)         # 首击变橙、二击合成
 CRAFT_ALL_COLOR_MIN = 0.25
+
+# Lootbug 三虫位与购买确认（基准 1080×1920：中/左/右等距 160px，优先中位，未弹出面板再依次试左/右）
+LOOTBUG_SLOTS = (
+    ("中", (585, 983)),
+    ("左", (430, 983)),
+    ("右", (755, 983)),
+)
+LOOTBUG_BUY_CHECKED_POS = (491, 738)
+LOOTBUG_SLOT_CONFIRM_TIMEOUT = 1.2
 
 # Construct → Statues 建造页（基准 1080×1920，实测 + 用户确认亮红与暗红同坐标）
 CONSTRUCT_MENU_POS = (539, 1816)

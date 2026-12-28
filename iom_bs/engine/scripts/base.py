@@ -15,7 +15,6 @@ class SequenceScriptMixin:
 
     def _run_sequence_action(self, name, item, templates, frame, hit, done):
         cx, cy = hit[1]
-        self._lootbug_prepare(name, item, frame)
         t0 = time.monotonic()
         self._step_fail = ""
         ok = self._run_sequence(name, item, templates, (cx, cy))

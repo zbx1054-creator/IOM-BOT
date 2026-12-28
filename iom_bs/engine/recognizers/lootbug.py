@@ -39,7 +39,7 @@ class LootbugRecognizer(CardRecognizer, DroneRecognizer):
                          region=bag_region,
                          scales=[max(0.01, sy)])
         if not cands:
-            self._io.log("Lootbug 漂移：蓝框内没找到礼包，按原位点击")
+            self._io.log("Lootbug 漂移：蓝框内没找到礼包，依次尝试中/左/右位置")
             return False
         for index, (score, cx, cy) in enumerate(cands, 1):
             if self._io.is_stopped():
@@ -56,7 +56,7 @@ class LootbugRecognizer(CardRecognizer, DroneRecognizer):
                 return True
             self._io.log("第 %d 个礼包点了 %.1f 秒没出现购买面板"
                       % (index, time.monotonic() - started))
-        self._io.log("礼包点了 %d 个都没出现购买面板，按原位点击" % len(cands))
+        self._io.log("礼包点了 %d 个都没出现购买面板，依次尝试中/左/右位置" % len(cands))
         return False
 
     def lootbug_drift_gate(self, frame, item):
@@ -66,9 +66,6 @@ class LootbugRecognizer(CardRecognizer, DroneRecognizer):
                                      LOOTBUG_DEFAULT_DRIFT_THRESHOLD))
         except Exception:
             threshold = LOOTBUG_DEFAULT_DRIFT_THRESHOLD
-        anchor = item.get("trigger_pos")
-        if not anchor:
-            anchor = self._viewport.point([575, 983])
         value, reason = self._lootbug_counter_detail(frame)
         if reason == "no_icon":
             # 若 Bomb 面板开着会遮挡左栏底部（y≈1196）的 Lootbug 图标：先顺手关闭再重读
@@ -99,17 +96,16 @@ class LootbugRecognizer(CardRecognizer, DroneRecognizer):
         if value is None:
             if reason == "no_icon":
                 # 场上/囤积为 0 只时左栏本来就不显示 Lootbug 图标，不算识别失败
-                self._io.log("Lootbug 左栏未见计数图标（当前可能为 0 只），按原位 (%d, %d) 点击"
-                          % (int(anchor[0]), int(anchor[1])))
+                self._io.log("Lootbug 左栏未见计数图标（当前可能为 0 只），依次尝试中/左/右位置")
                 return False
             shot = self.save_shot(
                 frame, "Lootbug counter fail", force=True)
-            self._io.log("Lootbug 计数识别失败，按原位 (%d, %d) 点击 ｜ 截图：%s"
-                      % (int(anchor[0]), int(anchor[1]), shot or "（未保存）"))
+            self._io.log("Lootbug 计数识别失败，依次尝试中/左/右位置 ｜ 截图：%s"
+                      % (shot or "（未保存）"))
             return False
         if value <= threshold:
-            self._io.log("Lootbug 计数 %d ≤ 阈值 %d，按原位 (%d, %d) 点击"
-                      % (value, threshold, int(anchor[0]), int(anchor[1])))
+            self._io.log("Lootbug 计数 %d ≤ 阈值 %d，依次尝试中/左/右位置"
+                      % (value, threshold))
             return False
         self._io.log("Lootbug 计数 %d > 阈值 %d，判定漂移，先找礼包"
                   % (value, threshold))

@@ -69,9 +69,9 @@ def _save_autofarm_state(state: dict, path: str | None = None):
             pass
 
 
-def _entry_key(idx: int, entry: dict) -> str:
-    return "%d:%s:%s:%s:%d" % (
-        idx, entry.get("kind", ""), entry.get("name", ""),
+def _entry_key(entry: dict) -> str:
+    return "%s:%s:%s:%d" % (
+        entry.get("kind", ""), entry.get("name", ""),
         entry.get("target", ""), int(entry.get("max_minutes", 0) or 0),
     )
 
@@ -134,8 +134,8 @@ class AutoFarmScriptMixin:
         stats = rec["data"]["stats"]
 
         state = _load_autofarm_state()
-        # 若队列改过导致 completed_keys 与当前队列无关，保留有效项即可
-        valid_keys = {_entry_key(i, e) for i, e in enumerate(queue)}
+        # 若队列改过导致 completed_keys 与当前队列无关，保留有效项即可（仅用于跳过未解锁项）
+        valid_keys = {_entry_key(e) for e in queue}
         completed = [k for k in state["completed_keys"] if k in valid_keys]
         state["completed_keys"] = completed
         completed_set = set(completed)
@@ -145,14 +145,13 @@ class AutoFarmScriptMixin:
         gold_c = float(item.get("vein_golden_chance", 0.0) or 0.0)
         presets = item.get("drone_presets") or {}
 
-        chosen_idx = None
         chosen_entry = None
         chosen_calc = None
 
-        for idx, entry in enumerate(queue):
+        for entry in queue:
             if self._stop_flag.is_set() or self._round_invalid:
                 return self._finish_action(name, done)
-            key = _entry_key(idx, entry)
+            key = _entry_key(entry)
             if key in completed_set:
                 continue
 
@@ -176,10 +175,9 @@ class AutoFarmScriptMixin:
             if state["active_key"] == key and max_min > 0 and state["started_at"] > 0:
                 elapsed_min = (time.time() - state["started_at"]) / 60.0
                 if elapsed_min >= max_min:
-                    self._log("AutoFarm %s 已挂满 %.0f/%d 分钟，切换下一项"
+                    self._log("AutoFarm %s 已挂满 %.0f/%d 分钟，已从队列移除"
                               % (t_name, elapsed_min, max_min))
-                    completed_set.add(key)
-                    state["completed_keys"].append(key)
+                    self._pop_queue_entry(name, ("queue",), entry)
                     state["active_key"] = ""
                     state["started_at"] = 0.0
                     _save_autofarm_state(state)
@@ -195,11 +193,10 @@ class AutoFarmScriptMixin:
                         # 读不到不误判达标，保留为当前项继续刷
                     elif cur_val is not None:
                         if cur_val >= target_val:
-                            self._log("AutoFarm %s 已达标（%s ≥ %s），切换下一项"
+                            self._log("AutoFarm %s 已达标（%s ≥ %s），已从队列移除"
                                       % (t_name, format_game_number(cur_val),
                                          format_game_number(target_val)))
-                            completed_set.add(key)
-                            state["completed_keys"].append(key)
+                            self._pop_queue_entry(name, ("queue",), entry)
                             if state["active_key"] == key:
                                 state["active_key"] = ""
                                 state["started_at"] = 0.0
@@ -209,7 +206,6 @@ class AutoFarmScriptMixin:
                                   % (t_name, format_game_number(cur_val),
                                      format_game_number(target_val)))
 
-            chosen_idx = idx
             chosen_entry = entry
             chosen_calc = calc
             break
@@ -220,7 +216,7 @@ class AutoFarmScriptMixin:
             self._record_hits(name, 1)
             return self._finish_action(name, done)
 
-        key = _entry_key(chosen_idx, chosen_entry)
+        key = _entry_key(chosen_entry)
         if state["active_key"] != key:
             state["active_key"] = key
             state["started_at"] = time.time()

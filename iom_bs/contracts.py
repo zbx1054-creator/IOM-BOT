@@ -30,6 +30,7 @@ class EngineCallbacks:
     on_done: Callable[[], None] | None = None
     on_item_off: Callable[[str], None] | None = None  # (name)
     on_json_synced: Callable[[bool, str], None] | None = None  # (ok, message)
+    on_queue_pop: Callable[[str, tuple[str, ...], dict], None] | None = None  # (item, path_keys, entry)
 
 
 @dataclass(frozen=True, slots=True)

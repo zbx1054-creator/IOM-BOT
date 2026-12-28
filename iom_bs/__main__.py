@@ -26,7 +26,7 @@ from .config import (
     CARD_SHOT_DIR, ICON_PATH, LOGS_DIR, TEMPLATE_DIR, load_config, save_config,
 )
 from .contracts import CommandKind, EngineCallbacks, EngineCommand, RunSnapshot
-from .engine.scheduler import Engine, build_runtime_config
+from .engine.scheduler import Engine, build_runtime_config, pop_first_matching_entry
 from .logbus import LogBus, is_abnormal_entry
 from .ui.main_window import MainWindow
 from .ui.theme import build_qss
@@ -133,6 +133,7 @@ class _EngineBridge(QObject):
     hit = Signal(str, int)          # (name, total)
     done = Signal()
     item_off = Signal(str)          # 引擎主动关闭某脚本时同步界面与配置
+    queue_pop = Signal(str, object, object)  # (item, path_keys, entry) 队列任务完成后自动移除
     json_synced = Signal(bool, str) # (ok, message) 游戏 JSON 导出结果
     json_worker_done = Signal()     # 单次手动导出线程收尾
 
@@ -176,6 +177,7 @@ class _MainApp:
         self._bridge.hit.connect(self._on_hit)
         self._bridge.done.connect(self._on_engine_done)
         self._bridge.item_off.connect(self._on_item_off)
+        self._bridge.queue_pop.connect(self._on_queue_pop)
         self._bridge.json_synced.connect(self._on_json_synced)
         self._bridge.json_worker_done.connect(self._on_json_worker_done)
 
@@ -269,6 +271,7 @@ class _MainApp:
             on_done=self._bridge.done.emit,
             on_item_off=self._bridge.item_off.emit,
             on_json_synced=self._bridge.json_synced.emit,
+            on_queue_pop=self._bridge.queue_pop.emit,
         )
         engine = Engine(runtime, callbacks)
         self.engine = engine
@@ -423,6 +426,12 @@ class _MainApp:
             item["enabled"] = False
             self.window._pages["scripts"].set_item_enabled(name, False)
             save_config(self.cfg, log=self.bus.publish)
+
+    def _on_queue_pop(self, name: str, path_keys, entry):
+        item = self.cfg.scripts.items.get(name)
+        if isinstance(item, dict) and isinstance(entry, dict):
+            if pop_first_matching_entry(item, tuple(path_keys or ()), entry):
+                save_config(self.cfg, log=self.bus.publish)
 
     # ------------------------------------------------------------ 配置
 
