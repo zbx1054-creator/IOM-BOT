@@ -1519,6 +1519,9 @@ class Engine(
         if trigger_pos:
             # 皮肤随机、位置固定：直接在固定点跑流程
             return (1.0, (int(trigger_pos[0]), int(trigger_pos[1])))
+        if name == "Drone":
+            return self._recognizer.drone_coal_full_hit(
+                frame, region=item.get("region"), threshold=threshold)
         return match_one(frame, self._template_for_match(item.get("trigger") or name),
                          threshold, self._viewport.scales, item.get("region"))
 

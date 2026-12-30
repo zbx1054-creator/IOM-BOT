@@ -107,6 +107,10 @@ class SequenceScriptMixin:
                 self._seq_ensure_green(name, index, step)
                 continue
 
+            if kind == "coal_upgrades":
+                self._drone_coal_upgrades_step(name, index, step)
+                continue
+
             if kind == "drone_fuel":
                 self._drone_step(name, index, step)
                 continue

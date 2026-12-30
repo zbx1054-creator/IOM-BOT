@@ -13,6 +13,46 @@ from .base import RecognizerBase, LOOTBUG_COUNTER_MIN_SCORE, LOOTBUG_COUNTER_NUM
 
 
 class DroneRecognizer(RecognizerBase):
+    def drone_coal_full_hit(self, frame, region=None, threshold=0.80):
+        """判定主界面右上角是否出现「煤炭 Full」：纯煤炭图标模板匹配 + 同行左侧黄色 Full 字样双校验。
+
+        抗图标排列变化（旁边不管有没有钓鱼/考古/漩涡图标）与纵坐标偏移（覆盖 y=125..255）。
+        """
+        if frame is None or getattr(frame, "size", 0) == 0:
+            return None
+        tpl = self._io.template_for_match("Drone")
+        if tpl is None:
+            return None
+        fh, fw = frame.shape[:2]
+        sx, sy = self._viewport.frame_scale((fh, fw))
+        if not region or len(region) != 4:
+            region = [
+                int(round(700 * sx)),
+                int(round(125 * sy)),
+                int(round(380 * sx)),
+                int(round(130 * sy)),
+            ]
+        hit = match_one(frame, tpl, float(threshold or 0.80),
+                        self._viewport.scales, region)
+        if hit is None:
+            return None
+        score, (cx, cy) = hit
+        y1 = max(0, int(round(cy - 22 * sy)))
+        y2 = min(fh, int(round(cy + 22 * sy)))
+        x1 = max(0, int(round(620 * sx)))
+        x2 = max(x1, int(round(cx - 16 * sx)))
+        if x2 <= x1 or y2 <= y1:
+            return None
+        bar = frame[y1:y2, x1:x2]
+        b = bar[:, :, 0].astype(np.int16)
+        g = bar[:, :, 1].astype(np.int16)
+        r = bar[:, :, 2].astype(np.int16)
+        yellow_px = int(((r > 200) & (g > 200) & (b < 60)).sum())
+        min_yellow = max(30, int(round(80 * sx * sy)))
+        if yellow_px < min_yellow:
+            return None
+        return score, (int(cx), int(cy))
+
     def _lootbug_counter_detail(self, frame) -> tuple[int | None, str]:
         """读左侧虫图标旁的计数，返回 (数值或None, 状态码: ok/no_template/no_icon/no_digits)。"""
         tpl = self._io.template_for_match("LootbugDriftIcon")
